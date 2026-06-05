@@ -1,0 +1,241 @@
+\chapter*{LAMPIRAN}
+
+\section{Spesifikasi Teknis Sistem}
+
+Lampiran ini menyajikan spesifikasi teknis lengkap sistem peringatan dini terintegrasi yang tidak ditayangkan pada bagian utama skripsi.
+
+\subsection{Konfigurasi Docker Compose}
+
+Cuplikan berikut menyajikan konfigurasi Docker Compose yang digunakan untuk menjalankan seluruh layanan sistem peringatan dini terintegrasi.
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, breaklines=true, frame=single]
+version: "3.8"
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - internal
+
+  lik-engine:
+    image: python:3.11-slim
+    restart: unless-stopped
+    ports:
+      - "8000"
+    networks:
+      - internal
+
+  backend:
+    image: oven/bun:1
+    restart: unless-stopped
+    ports:
+      - "3000"
+    networks:
+      - internal
+
+  frontend:
+    image: node:20-alpine
+    restart: unless-stopped
+    ports:
+      - "3000"
+    networks:
+      - internal
+
+  openclaw-bridge:
+    image: node:20-alpine
+    restart: unless-stopped
+    networks:
+      - internal
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge
+\end{lstlisting}
+
+\subsection{Skema Basis Data Lengkap}
+
+Tabel~\ref{tab:lamp_skema_db} menyajikan skema basis data lengkap dengan seluruh atribut yang tidak ditampilkan pada bagian utama skripsi.
+
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{3cm}|>{\RaggedRight\arraybackslash}p{3.5cm}|>{\centering\arraybackslash}p{2cm}|>{\RaggedRight\arraybackslash}p{4.5cm}|}
+	\caption{Skema basis data lengkap sistem peringatan dini} \\
+	\label{tab:lamp_skema_db} \\
+	\hline
+	\textbf{Tabel} & \textbf{Atribut} & \textbf{Tipe Data} & \textbf{Keterangan} \\
+	\hline \hline
+	\endfirsthead
+	
+	\hline
+	\textbf{Tabel} & \textbf{Atribut} & \textbf{Tipe Data} & \textbf{Keterangan} \\
+	\hline \hline
+	\endhead
+	
+	beaches & id & INTEGER & Primary key, auto-increment \\
+	\hline
+	beaches & name & TEXT & Nama pantai \\
+	\hline
+	beaches & lat & REAL & Latitude pantai \\
+	\hline
+	beaches & lng & REAL & Longitude pantai \\
+	\hline
+	beaches & adm4 & TEXT & Kode administratif kecamatan \\
+	\hline
+	reports & id & INTEGER & Primary key, auto-increment \\
+	\hline
+	reports & beachId & INTEGER & Foreign key ke beaches.id \\
+	\hline
+	reports & condition & TEXT & Kondisi cuaca yang dilaporkan \\
+	\hline
+	reports & description & TEXT & Deskripsi tambahan \\
+	\hline
+	reports & createdAt & TEXT & Timestamp ISO 8601 \\
+	\hline
+	likInferences & id & INTEGER & Primary key, auto-increment \\
+	\hline
+	likInferences & reportId & INTEGER & Foreign key ke reports.id \\
+	\hline
+	likInferences & riskLevel & INTEGER & Tingkat risiko (0--3) \\
+	\hline
+	likInferences & matchedSigns & TEXT & Daftar kode LIK yang terpicu (JSON) \\
+	\hline
+	likInferences & actionRecommendation & TEXT & Rekomendasi aksi dari LIK Engine \\
+	\hline
+	likInferences & inferredAt & TEXT & Timestamp ISO 8601 \\
+	\hline
+	bmkgSnapshots & id & INTEGER & Primary key, auto-increment \\
+	\hline
+	bmkgSnapshots & beachId & INTEGER & Foreign key ke beaches.id \\
+	\hline
+	bmkgSnapshots & temperature & REAL & Suhu udara ($^{\circ}$C) \\
+	\hline
+	bmkgSnapshots & humidity & REAL & Kelembapan relatif (\%) \\
+	\hline
+	bmkgSnapshots & windSpeed & REAL & Kecepatan angin (km/jam) \\
+	\hline
+	bmkgSnapshots & windDirection & TEXT & Arah angin \\
+	\hline
+	bmkgSnapshots & rainfall & REAL & Curah hujan (mm) \\
+	\hline
+	bmkgSnapshots & cloudCover & REAL & Tutupan awan (\%) \\
+	\hline
+	bmkgSnapshots & weather & TEXT & Deskripsi cuaca BMKG \\
+	\hline
+	bmkgSnapshots & fetchedAt & TEXT & Timestamp ISO 8601 \\
+	\hline
+	riskFusionResults & id & INTEGER & Primary key, auto-increment \\
+	\hline
+	riskFusionResults & inferenceId & INTEGER & Foreign key ke likInferences.id \\
+	\hline
+	riskFusionResults & bmkgSnapshotId & INTEGER & Foreign key ke bmkgSnapshots.id \\
+	\hline
+	riskFusionResults & finalLevel & INTEGER & Tingkat risiko akhir (0--3) \\
+	\hline
+	riskFusionResults & likLevel & INTEGER & Tingkat risiko dari LIK (0--3) \\
+	\hline
+	riskFusionResults & bmkgLevel & INTEGER & Tingkat risiko dari BMKG (0--3) \\
+	\hline
+	riskFusionResults & agreement & TEXT & Kesepakatan antar sumber \\
+	\hline
+	riskFusionResults & activeSources & TEXT & Sumber sinyal aktif (JSON) \\
+	\hline
+	riskFusionResults & notes & TEXT & Catatan audit \\
+	\hline
+	riskFusionResults & createdAt & TEXT & Timestamp ISO 8601 \\
+	\hline
+\end{longtable}
+
+\subsection{Katalog Lengkap Tanda LIK}
+
+Tabel~\ref{tab:lamp_lik_full} menyajikan katalog lengkap tanda LIK beserta tripel atribut-objek-nilai, relasi logika, dan rekomendasi aksi yang tidak ditayangkan secara lengkap pada bagian utama.
+
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{1.2cm}|>{\RaggedRight\arraybackslash}p{1.5cm}|>{\RaggedRight\arraybackslash}p{2.2cm}|>{\RaggedRight\arraybackslash}p{2.5cm}|>{\centering\arraybackslash}p{1.6cm}|>{\RaggedRight\arraybackslash}p{2.8cm}|}
+	\caption{Katalog lengkap tanda LIK dalam sistem} \\
+	\label{tab:lamp_lik_full} \\
+	\hline
+	\textbf{Kode} & \textbf{Atribut} & \textbf{Objek} & \textbf{Nilai} & \textbf{Relasi} & \textbf{Rekomendasi} \\
+	\hline \hline
+	\endfirsthead
+	
+	\hline
+	\textbf{Kode} & \textbf{Atribut} & \textbf{Objek} & \textbf{Nilai} & \textbf{Relasi} & \textbf{Rekomendasi} \\
+	\hline \hline
+	\endhead
+	
+	WN-1 & Cloud & Cloud Pattern & Descending Clusters & Single & Siaga Penuh \\
+	\hline
+	WN-2 & Cloud & Cloud Formation & Cumulus Congestion & Single & Berhati-hati \\
+	\hline
+	WN-3 & Cloud & Lightning Activity & Frequent Discharge & Single & Sesuaikan Jadwal \\
+	\hline
+	WN-4 & Sea & Wave Height & Above Normal & Single & Siaga Penuh \\
+	\hline
+	WN-5 & Animal & Dolphin Movement & Approaching Shore & Single & Berhati-hati \\
+	\hline
+	WN-6a & Animal & Bird Movement & Rush Flight & AND WN-6b & Berhati-hati \\
+	\hline
+	WN-6b & Animal & Bird Sound & Loud Calls & AND WN-6a & Berhati-hati \\
+	\hline
+	WN-7 & Wind & Wind Direction & Sudden Shift & Single & Berhati-hati \\
+	\hline
+	WN-8 & Cloud & Sky Color & Red Horizon & Single & Siaga Penuh \\
+	\hline
+	WN-9 & Star & Star Visibility & Dim Flickering & Single & Sesuaikan Jadwal \\
+	\hline
+	WN-13 & Animal & Fish Surfacing & Mass Rising & Single & Berhati-hati \\
+	\hline
+\end{longtable}
+
+\subsection{Aturan Ambang Batas BMKG Lengkap}
+
+Tabel~\ref{tab:lamp_threshold_full} menyajikan aturan \textit{threshold labeling} lengkap yang digunakan untuk mengkategorikan data cuaca BMKG ke tingkat risiko.
+
+\begin{table}[H]
+	\centering
+	\caption{Aturan ambang batas parameter cuaca BMKG lengkap}
+	\label{tab:lamp_threshold_full}
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{3cm}|c|c|c|c|}
+		\hline
+		\textbf{Parameter} & \textbf{Normal (0)} & \textbf{Waspada (1)} & \textbf{Siaga (2)} & \textbf{Ekstrem (3)} \\
+		\hline
+		Curah hujan (mm)         & $\le20$    & $>20$     & $>50$     & $>100$ \\
+		\hline
+		Kecepatan angin (km/jam) & $\le20$    & $>20$     & $>35$     & $>50$ \\
+		\hline
+		Kelembapan relatif (\%)  & $\le85$    & $>85$     & $>90$     & $>95$ \\
+		\hline
+		Tutupan awan (\%)        & $\le60$    & $>60$     & $>75$     & $>90$ \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\section{Hasil Verifikasi Data Abnormal}
+
+Lampiran ini menyajikan tangkapan layar hasil verifikasi ketahanan sistem terhadap data abnormal (TF-10, TF-11, dan TF-12). Pengujian dilakukan pada lingkungan lokal menggunakan perintah \texttt{curl} terhadap \textit{endpoint} API sistem.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.90\textwidth]{gambar/tf10.png}
+	\caption{Hasil verifikasi TF-10: Penanganan data tidak lengkap. Sistem menolak lima variasi masukan tidak lengkap dengan kode 400 disertai pesan kesalahan deskriptif.}
+	\label{fig:tf10}
+\end{figure}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.90\textwidth]{gambar/tf11.png}
+	\caption{Hasil verifikasi TF-11: Penanganan data tidak konsisten atau tidak akurat. Sistem menolak lima variasi masukan tidak valid dengan kode 400 disertai pesan yang menyebutkan format atau nilai yang diharapkan.}
+	\label{fig:tf11}
+\end{figure}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.90\textwidth]{gambar/tf12.png}
+	\caption{Hasil verifikasi TF-12: Penanganan kegagalan layanan eksternal. Saat layanan ML dihentikan, sistem mengembalikan kode 500 tanpa \textit{crash}; setelah layanan ML dinyalakan kembali, sistem pulih dan laporan baru diproses secara normal.}
+	\label{fig:tf12}
+\end{figure}

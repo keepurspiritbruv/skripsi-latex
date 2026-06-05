@@ -1,0 +1,165 @@
+\chapter*{LAMPIRAN}
+
+\section{Cuplikan Kode Sumber Sistem}
+
+Bagian ini menyajikan cuplikan kode sumber yang penting dari sistem peringatan dini terintegrasi.
+
+\subsection{LIK Inference Engine}
+
+Cuplikan berikut menyajikan implementasi LIK Inference Engine yang mengklasifikasi risiko berdasarkan kode LIK terpicu dan profil komunitas pantai.
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, breaklines=true]
+def lik_inference(reports: list, catalog: dict,
+                  trusted_signs: set, beach_profile: dict):
+    signals = []
+    for report in reports:
+        code = match_triple(report, catalog)
+        if code in trusted_signs:
+            signals.append(code.escalation_level)
+        else:
+            signals.append("Normal")
+
+    lik_level = evaluate_and_or_relations(signals)
+    profile = get_community_profile(beach_profile)
+
+    return {
+        "level": lik_level,
+        "profile": profile,
+        "source": "LIK",
+        "triggered_codes": [s for s in signals if s != "Normal"],
+        "action_recommendation": generate_action(lik_level, profile)
+    }
+\end{lstlisting}
+
+\subsection{Risk Fusion Engine}
+
+Cuplikan berikut menyajikan implementasi Risk Fusion Engine yang menggabungkan hasil LIK Inference Engine dan tingkat risiko BMKG menggunakan logika OR-2-sumber.
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, breaklines=true]
+def risk_fusion(lik_result: dict, bmkg_snapshot: dict):
+    lik_level = lik_result["level"]
+    bmkg_level = threshold_bmkg(bmkg_snapshot)
+
+    final_level = max(lik_level, bmkg_level)
+
+    if lik_level > 0 and bmkg_level > 0:
+        agreement = "Agreement"
+        active_sources = ["LIK", "BMKG"]
+    elif lik_level > 0:
+        agreement = "Single-source"
+        active_sources = ["LIK"]
+    elif bmkg_level > 0:
+        agreement = "Single-source"
+        active_sources = ["BMKG"]
+    else:
+        agreement = "Rejected"
+        active_sources = []
+
+    return {
+        "finalLevel": final_level,
+        "likLevel": lik_level,
+        "bmkgLevel": bmkg_level,
+        "agreement": agreement,
+        "activeSources": active_sources
+    }
+\end{lstlisting}
+
+\subsection{WhatsApp Command Parser}
+
+Cuplikan berikut menyajikan implementasi parser perintah WhatsApp yang menguraikan pesan teks masuk menjadi data terstruktur.
+
+\begin{lstlisting}[language=TypeScript, basicstyle=\ttfamily\scriptsize, breaklines=true]
+function parseWhatsAppCommand(text: string) {
+  const parts = text.trim().split(/\s+/);
+  const command = parts[0].toLowerCase();
+
+  if (command === "!lapor") {
+    const beach = parts[1] ?? null;
+    const windCondition = parts[2] ?? null;
+    const windDirection = parts[3] ?? null;
+    const description = parts.slice(4).join(" ") ?? null;
+
+    const likCodes = extractLikCodes(
+      windCondition, windDirection, description
+    );
+
+    return {
+      type: "lapor",
+      beach,
+      windCondition,
+      windDirection,
+      description,
+      likCodes,
+    };
+  }
+
+  if (command === "!peringatan") {
+    const beach = parts[1] ?? null;
+    return { type: "peringatan", beach };
+  }
+
+  return { type: "unknown" };
+}
+\end{lstlisting}
+
+\subsection{Pemetaan Stasiun BMKG}
+
+Cuplikan berikut menyajikan konfigurasi pemetaan delapan stasiun cuaca BMKG ke lima lokasi pantai.
+
+\begin{lstlisting}[language=TypeScript, basicstyle=\ttfamily\scriptsize, breaklines=true]
+const BMKG_STATION_MAP: Record<string, string[]> = {
+  "lampuuk":  ["96001", "96009"],
+  "ulee-lheue": ["96011"],
+  "lhoknga":  ["96015", "96017"],
+  "depok":    ["96039"],
+  "samas":    ["96851", "96855"],
+};
+
+async function fetchBmkgSnapshot(beachId: string) {
+  const stationIds = BMKG_STATION_MAP[beachId];
+  const results = await Promise.all(
+    stationIds.map(id =>
+      fetch(`https://api.bmkg.id/v1/station/${id}`)
+        .then(r => r.json())
+    )
+  );
+  return aggregateBmkgData(results);
+}
+\end{lstlisting}
+
+\newpage
+\subsection{Penerbitan Peringatan ke Redis Stream dan MQTT}
+
+Cuplikan berikut menyajikan implementasi penerbitan peringatan ke Redis Stream (untuk WhatsApp) dan MQTT (untuk IoT) secara paralel.
+
+\begin{lstlisting}[language=TypeScript, basicstyle=\ttfamily\scriptsize, breaklines=true]
+async function dispatchAlert(fusionResult: FusionResult) {
+  const alertPayload = {
+    beach: fusionResult.beach,
+    riskLevel: fusionResult.finalLevel,
+    action: fusionResult.actionRecommendation,
+    timestamp: new Date().toISOString(),
+  };
+
+  // WhatsApp via Redis Stream
+  await redis.xadd(
+    "openclaw:outbound", "*", {
+      message: formatWhatsAppAlert(alertPayload)
+    }
+  );
+
+  // IoT via MQTT
+  const topic = `alert/${fusionResult.beachId}`;
+  mqttClient.publish(
+    topic,
+    JSON.stringify(alertPayload),
+    { qos: 1 }
+  );
+
+  // Web via SSE
+  broadcastSSE(alertPayload);
+
+  // Web via Push Notification
+  await sendPushNotification(alertPayload);
+}
+\end{lstlisting}

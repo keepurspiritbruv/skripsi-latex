@@ -1,0 +1,98 @@
+﻿%!TEX root = ./template-skripsi.tex
+%-------------------------------------------------------------------------------
+%                               BAB I
+%                           PENDAHULUAN
+%-------------------------------------------------------------------------------
+
+\chapter{PENDAHULUAN}
+
+\section{Latar Belakang}
+
+Indonesia merupakan salah satu negara dengan tingkat kerawanan bencana tertinggi di dunia karena berada pada pertemuan Lempeng Indo-Australia, Eurasia, dan Pasifik \cite{Subakti2007}. Data Badan Nasional Penanggulangan Bencana (BNPB) mencatat 5.400 kejadian bencana sepanjang tahun 2023 \cite{BNPB2023}. Bagi nelayan pesisir yang aktivitasnya langsung terpapar risiko lingkungan, kecepatan penyampaian informasi peringatan menjadi faktor kritis. Di pesisir Aceh, waktu tiba tsunami dari sumber gempa hingga pantai hanya berkisar delapan sampai 25 menit \cite{Benazir2023} sehingga kecepatan diseminasi dan jangkauan peringatan yang menjangkau seluruh lapisan masyarakat sangat menentukan keselamatan di laut.
+
+Badan Meteorologi, Klimatologi, dan Geofisika (BMKG) menyediakan berbagai saluran informasi resmi mencakup \textit{call center}, situs web, media sosial, dan aplikasi ``Info BMKG'' \cite{BMKG2026}. Namun demikian, prakiraan BMKG bersifat regional dan diterbitkan dalam interval waktu tertentu sehingga tidak selalu mencerminkan kondisi aktual di lapangan \cite{Hermans2022,Rokhideh2025}. Penelitian~\cite{Takenouchi2020} menegaskan bahwa integrasi antara informasi meteorologi resmi dan informasi komunitas lokal meningkatkan kualitas keputusan evakuasi dibandingkan ketergantungan semata pada model prakiraan.
+
+Komunitas nelayan pesisir telah lama mengamalkan pengetahuan lokal (\textit{Local Indigenous Knowledge}, LIK) tentang tanda-tanda alam cuaca bahaya, seperti pola awan, perilaku hewan laut, dan perubahan arah angin \cite{Berkes2012,Speranza2010}. Pengetahuan ini bersifat observasional dan \textit{real-time} sehingga berpotensi mengisi celah antara prakiraan resmi dan kondisi aktual. Nelayan lebih mempercayai LIK berdasarkan observasi langsung dibandingkan informasi formal dari BMKG. Penelitian~\cite{Fajrillah2026} mengonfirmasi bahwa adopsi LIK bersifat universal (100\%), sementara adopsi EWS berbasis ICT hanya mencapai 70,8\%. Meskipun demikian, LIK masih bersifat lisan dan berjalan terpisah dari sistem peringatan dini formal \cite{Kelman2014}. Penelitian~\cite{Fajrillah2026} telah memformalisasi LIK melalui kerangka integrasi sosio-teknis tiga tahap, namun implementasi teknis pada tahap integrasi masih dinyatakan sebagai riset mendatang.
+
+Sistem informasi peringatan dini yang ada terfragmentasi. Pengetahuan lokal nelayan berjalan sendiri, informasi BMKG berdiri sendiri, dan saluran komunikasi (WhatsApp, aplikasi web, perangkat IoT) beroperasi secara terpisah tanpa satu alur terintegrasi yang menghubungkan seluruh sumber informasi dan saluran diseminasi. Ketersediaan saluran informasi resmi juga tidak otomatis menjamin informasi diterima oleh seluruh nelayan. Badan Pusat Statistik (BPS) mencatat bahwa pada tahun 2024 hanya 68,65\% penduduk Indonesia yang memiliki telepon seluler dan 72,78\% yang mengakses internet \cite{BPS2025}. \textit{United Nations Office for Disaster Risk Reduction} (UNDRR) menegaskan bahwa sistem peringatan dini yang efektif harus bersifat \textit{end-to-end} dan berpusat pada masyarakat sehingga informasi bahaya dapat diterima oleh seluruh kelompok terdampak \cite{UNDRR2015sendai,UNDRR2017terminology}. Apabila mata rantai informasi terakhir bergantung pada kepemilikan perangkat dan pemasangan aplikasi tertentu, maka sistem tersebut tidak memenuhi prinsip keterjangkauan, khususnya di lingkungan perdesaan pesisir.
+
+WhatsApp merupakan platform komunikasi yang melekat dalam keseharian masyarakat Indonesia \cite{APJII2024}. Pemanfaatan WhatsApp dalam sistem peringatan dini memiliki dua dimensi, yaitu sebagai saluran masukan yang menerima laporan kondisi lapangan secara otomatis \cite{Kaviani2023} dan sebagai saluran keluaran yang menyebarkan peringatan ke grup komunitas tanpa mengharuskan penerima memasang aplikasi khusus \cite{ZurichMalawi2023,Palen2016}. Selain WhatsApp, aplikasi web menyediakan antarmuka visual untuk pelaporan dan pemantauan, sedangkan perangkat \textit{Internet of Things} (IoT) berbasis ESP32 Dev Module dan \textit{active buzzer} berfungsi sebagai aktuator peringatan auditori untuk menjangkau warga yang tidak memiliki perangkat digital \cite{Shah2023,Koc2023}. Dalam penerapan lapangan, aktuator peringatan auditori tersebut dapat merepresentasikan mekanisme pemicu peringatan melalui toa masjid atau pengeras suara komunitas. Komunitas pesisir juga telah memanfaatkan saluran berbasis suara seperti kentongan dan sirene sebagai \textit{last-mile channel} \cite{Utariningsih2023,Riama2021}.
+
+Berdasarkan celah-celah yang telah diuraikan, penelitian ini merancang arsitektur sistem peringatan dini terintegrasi yang menghubungkan pelaporan \textit{crowdsourced} berbasis LIK, data prakiraan BMKG, dan klasifikasi risiko otomatis dalam satu \textit{pipeline} dari penerimaan laporan hingga diseminasi peringatan melalui tiga saluran komunikasi (WhatsApp, aplikasi web, IoT). Penelitian ini mengimplementasikan tahap integrasi (\textit{Stage 3}) yang dinyatakan sebagai riset mendatang oleh penelitian~\cite{Fajrillah2026}. Kinerja arsitektur dievaluasi melalui verifikasi fungsionalitas \textit{pipeline} dan pengujian fungsional pada masing-masing saluran keluaran \cite{Krishna2024}.
+
+\section{Rumusan Masalah}
+
+Berdasarkan latar belakang yang telah diuraikan, rumusan masalah penelitian ini adalah sebagai berikut:
+\begin{enumerate}
+    \item Terfragmentasinya komponen sistem peringatan dini, yaitu
+    pelaporan berbasis LIK, data prakiraan BMKG, dan saluran
+    diseminasi (WhatsApp, aplikasi web, IoT), yang berjalan secara
+    terpisah tanpa satu alur terintegrasi yang menghubungkan seluruh
+    sumber informasi dan saluran diseminasi.
+
+    \item Belum terintegrasinya formalisasi LIK dari
+    penelitian~\cite{Fajrillah2026} ke dalam \textit{pipeline} sistem
+    peringatan dini sehingga belum tersedia mekanisme fusi antara
+    pengetahuan lokal observasional dengan data prakiraan BMKG untuk
+    klasifikasi risiko otomatis.
+\end{enumerate}
+
+\section{Tujuan Penelitian}
+
+Tujuan penelitian ini adalah sebagai berikut:
+\begin{enumerate}
+    \item Merancang arsitektur sistem peringatan dini terintegrasi yang menghubungkan pelaporan \textit{crowdsourced} berbasis LIK, data prakiraan BMKG, dan diseminasi peringatan multisaluran dalam satu \textit{pipeline}.
+
+    \item Mengintegrasikan formalisasi pengetahuan lokal nelayan dari penelitian~\cite{Fajrillah2026} ke dalam \textit{pipeline} klasifikasi risiko melalui LIK Inference Engine dan mekanisme fusi informasi dengan data BMKG.
+
+    \item Melakukan verifikasi fungsional terhadap \textit{pipeline} sistem peringatan dini terintegrasi pada aspek penerimaan laporan, fusi informasi LIK--BMKG, dan diseminasi peringatan multisaluran.
+\end{enumerate}
+
+\section{Batasan Penelitian}
+
+Batasan penelitian pada penelitian ini adalah sebagai berikut:
+\begin{enumerate}
+    \item Sistem berfungsi sebagai integrator informasi, bukan sebagai model prakiraan cuaca independen.
+
+    \item Klasifikasi risiko menggunakan LIK Inference Engine berbasis aturan dan ambang batas BMKG tanpa melibatkan model \textit{machine learning}.
+
+    \item Saluran komunikasi terdiri atas WhatsApp (OpenClaw), aplikasi web/PWA (Next.js), dan IoT (ESP32 Dev Module dengan \textit{active buzzer} melalui MQTT). \textit{Active buzzer} merupakan aktuator peringatan auditori berskala laboratorium yang merepresentasikan toa masjid atau pengeras suara komunitas; saluran IoT telah diverifikasi fungsional secara lokal.
+
+    \item Formalisasi tanda LIK bersumber dari penelitian~\cite{Fajrillah2026} dan bukan merupakan bagian dari penelitian ini.
+
+    \item Studi kasus difokuskan pada lima lokasi pantai di Aceh Besar dan D.I.\ Yogyakarta.
+
+    \item Evaluasi difokuskan pada verifikasi fungsionalitas \textit{pipeline}; pengukuran latensi kuantitatif, evaluasi kebergunaan, dan pengujian penerimaan pengguna tidak termasuk dalam cakupan evaluasi.
+\end{enumerate}
+
+\section{Manfaat Penelitian}
+
+Manfaat penelitian ini mencakup beberapa aspek berikut.
+\begin{enumerate}
+    \item \textbf{Manfaat Teoretis.} Menunjukkan bahwa LIK yang telah diformalisasi~\cite{Fajrillah2026} dapat diintegrasikan ke dalam \textit{pipeline} sistem peringatan dini formal, merealisasikan tahap integrasi yang dinyatakan sebagai riset mendatang oleh penelitian tersebut.
+
+    \item \textbf{Manfaat Praktis.} Menyediakan arsitektur peringatan dini yang memanfaatkan infrastruktur komunikasi yang sudah melekat di masyarakat pesisir (WhatsApp, IoT) sehingga mengurangi hambatan adopsi tanpa memerlukan investasi infrastruktur baru.
+
+    \item \textbf{Manfaat Sosial.} Berkontribusi pada pengurangan risiko bencana sesuai target \textit{Sendai Framework} 2015--2030 melalui perluasan jangkauan peringatan ke kelompok yang kurang terlayani.
+\end{enumerate}
+
+\section{Sistematika Penulisan}
+
+Berdasarkan fokus dari penelitian ini, sistematika penulisan disusun sebagai berikut.
+
+BAB~I menyajikan pendahuluan yang mencakup latar belakang masalah, rumusan masalah, tujuan penelitian, batasan penelitian, manfaat penelitian, serta sistematika penulisan.
+
+BAB~II membahas tinjauan pustaka, landasan teori yang menjadi dasar pengembangan sistem, dan analisis perbandingan metode serta teknologi yang digunakan.
+
+BAB~III menjelaskan metodologi penelitian yang meliputi alat dan bahan, akuisisi dan formalisasi pengetahuan lokal, desain arsitektur sistem, alur penelitian, tahapan pelaksanaan, serta rancangan skenario verifikasi fungsional.
+
+BAB~IV menyajikan hasil implementasi arsitektur sistem, hasil integrasi formalisasi LIK ke dalam \textit{pipeline} klasifikasi risiko, hasil verifikasi fungsional, serta pembahasan yang mengaitkan temuan dengan rumusan masalah dan tujuan penelitian.
+
+BAB~V menyajikan kesimpulan yang menjawab rumusan masalah dan keterbatasan penelitian, serta saran untuk pengembangan berikutnya.
+
+% Baris ini digunakan untuk membantu dalam melakukan sitasi
+% Karena diapit dengan comment, maka baris ini akan diabaikan
+% oleh compiler LaTeX.
+\begin{comment}
+\bibliography{daftar-pustaka}
+\end{comment}

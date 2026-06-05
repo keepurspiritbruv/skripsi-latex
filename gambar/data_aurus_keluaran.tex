@@ -1,0 +1,40 @@
+% Mermaid source for preview/reference:
+% flowchart TD
+%   A["Cek Ambang Batas<br/>>= 5 laporan/10 menit"] --> B["LIK Inference Engine<br/>Klasifikasi berbasis LIK"]
+%   B -->|likLevel| C["Risk Fusion Engine<br/>LIK + BMKG"]
+%   D["BMKG Snapshot<br/>thresholdBMKG(B)"] -->|bmkgLevel| C
+%   C -->|finalLevel >= Waspada| E["Alert Dispatch<br/>Multi-saluran"]
+%   E -->|SSE/Web Push| F["Dashboard Web<br/>PWA"]
+%   E -->|Redis Stream| G["WhatsApp<br/>OpenClaw Bridge"]
+%   E -->|MQTT Publish| H["ESP32<br/>Active buzzer"]
+
+\begin{tikzpicture}[
+	font=\footnotesize,
+	node distance=0.78cm and 1.15cm,
+	trigger/.style={draw=purple!60!black, rounded corners=3pt, fill=purple!12, minimum width=2.9cm, minimum height=0.82cm, align=center},
+	process/.style={draw=blue!65!black, rounded corners=3pt, fill=blue!8, minimum width=2.9cm, minimum height=0.82cm, align=center},
+	dispatch/.style={draw=purple!60!black, rounded corners=3pt, fill=purple!12, minimum width=2.9cm, minimum height=0.82cm, align=center},
+	output/.style={draw=green!55!black, rounded corners=3pt, fill=green!10, minimum width=2.7cm, minimum height=0.82cm, align=center},
+	arrow/.style={-{Stealth[length=1.8mm]}, thick},
+	flowlabel/.style={font=\tiny, fill=white, inner sep=0.8pt}
+]
+
+\node[trigger] (threshold) {\textbf{Cek Ambang Batas}\\$\geq 5$ laporan/10 menit};
+\node[process, below=of threshold] (lik) {\textbf{LIK Inference Engine}\\Klasifikasi berbasis LIK};
+\node[process, below=0.9cm of lik] (fusion) {\textbf{Risk Fusion Engine}\\LIK + BMKG};
+\node[process, left=1.25cm of fusion] (bmkg) {BMKG \textit{Snapshot}\\\textit{thresholdBMKG(B)}};
+\node[dispatch, below=of fusion] (dispatch) {\textit{Alert Dispatch}\\Multi-saluran};
+
+\node[output, below=of dispatch] (web) {\textbf{Dashboard Web}\\PWA};
+\node[output, below=of web] (wa) {\textbf{WhatsApp}\\OpenClaw Bridge};
+\node[output, below=of wa] (iot) {\textbf{ESP32}\\\textit{Active buzzer}};
+
+\draw[arrow] (threshold) -- (lik);
+\draw[arrow] (lik) -- node[flowlabel, right] {\textit{likLevel}} (fusion);
+\draw[arrow] (bmkg) -- node[flowlabel, above] {\textit{bmkgLevel}} (fusion);
+\draw[arrow] (fusion) -- node[flowlabel, right] {\textit{finalLevel} $\geq$ Waspada} (dispatch);
+\draw[arrow] (dispatch) -- node[flowlabel, right] {SSE/Web Push} (web);
+\draw[arrow] (dispatch.west) -- ++(-0.55,0) |- node[flowlabel, near end, left] {Redis Stream} (wa.west);
+\draw[arrow] (dispatch.east) -- ++(0.55,0) |- node[flowlabel, near end, right] {MQTT Publish} (iot.east);
+
+\end{tikzpicture}

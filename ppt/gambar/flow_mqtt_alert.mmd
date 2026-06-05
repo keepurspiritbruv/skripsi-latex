@@ -1,0 +1,13 @@
+flowchart LR
+  subgraph server["Server / VPS"]
+    fusion["Hasil Risk Fusion Engine terkonfirmasi"] -->|publish| backend["Hono backend (publisher)"]
+    backend -->|QoS 1| broker["Mosquitto broker"]
+    broker --> topic["Topik MQTT alert/<pantai>"]
+    broker --> payload["Payload JSON risk_level, action, timestamp"]
+  end
+
+  subgraph iot["Perangkat peringatan auditori (validasi lokal)"]
+    topic -->|subscribe| esp32["ESP32 subscriber"]
+    payload -.-> esp32
+    esp32 --> buzzer["Perangkat peringatan auditori berbasis active buzzer"]
+  end

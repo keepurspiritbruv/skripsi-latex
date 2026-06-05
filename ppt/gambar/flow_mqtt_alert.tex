@@ -1,0 +1,47 @@
+% Mermaid source for Zed preview/reference:
+% flowchart LR
+%   subgraph server["Server / VPS"]
+%     fusion["Hasil Risk Fusion Engine terkonfirmasi"] -->|publish| backend["Hono backend (publisher)"]
+%     backend -->|QoS 1| broker["Mosquitto broker"]
+%     broker --> topic["Topik MQTT alert/<pantai>"]
+%     broker --> payload["Payload JSON risk_level, action, timestamp"]
+%   end
+%   subgraph iot["Perangkat peringatan auditori (validasi lokal)"]
+%     topic -->|subscribe| esp32["ESP32 subscriber"]
+%     payload -.-> esp32
+%     esp32 --> buzzer["Perangkat peringatan auditori berbasis active buzzer"]
+%   end
+
+\begin{tikzpicture}[
+	font=\small,
+	node distance=1.1cm and 1.35cm,
+	process/.style={draw, rounded corners=2pt, fill=gray!10, minimum width=2.8cm, minimum height=0.95cm, align=center},
+	data/.style={draw, rounded corners=2pt, fill=blue!8, minimum width=2.9cm, minimum height=0.95cm, align=center},
+	proto/.style={draw, dashed, rounded corners=2pt, fill=gray!5, minimum width=2.7cm, minimum height=0.95cm, align=center},
+	arrow/.style={-{Stealth[length=2.2mm]}, thick},
+	async/.style={-{Stealth[length=2.2mm]}, thick, dashed},
+	flowlabel/.style={font=\scriptsize, text=gray!70, fill=white, inner sep=1pt},
+	group/.style={draw, dashed, rounded corners=4pt, gray!70, inner sep=0.35cm}
+]
+
+\node[data] (fusion) {Hasil Risk\\Fusion Engine\\terkonfirmasi};
+\node[process, right=of fusion] (backend) {Hono backend\\(publisher)};
+\node[process, right=of backend] (broker) {Mosquitto\\broker};
+\node[data, below=of broker] (payload) {Payload JSON:\\\textit{risk\_level,}\\ \textit{action, timestamp}};
+\node[process, right=of broker] (topic) {Topik MQTT\\\texttt{alert/<pantai>}};
+
+\node[proto, right=of topic] (esp32) {ESP32\\(subscriber)};
+\node[proto, below=of esp32] (buzzer) {\textit{Active buzzer}\\(peringatan auditori)};
+
+\draw[arrow] (fusion) -- node[flowlabel, above] {publish} (backend);
+\draw[arrow] (backend) -- node[flowlabel, above] {QoS 1} (broker);
+\draw[arrow] (broker) -- (topic);
+\draw[arrow] (broker) -- (payload);
+\draw[arrow] (topic) -- node[flowlabel, above] {subscribe} (esp32);
+\draw[async] (payload) -- node[flowlabel, below left] {isi pesan} (esp32);
+\draw[arrow] (esp32) -- (buzzer);
+
+\node[group, fit=(fusion)(backend)(broker)(payload)(topic), label={[font=\scriptsize, text=gray!70]above:server/VPS}] {};
+\node[group, fit=(esp32)(buzzer), label={[font=\scriptsize, text=gray!70]above:perangkat peringatan auditori (validasi lokal)}] {};
+
+\end{tikzpicture}

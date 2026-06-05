@@ -1,0 +1,24 @@
+flowchart TD
+    A["<b>Laporan Masuk</b><br/>WhatsApp/Web"] --> B["<b>Cek Ambang Batas</b><br/>&ge; 5 laporan/10 menit"]
+    B --> C["<b>LIK Inference Engine</b><br/>FastAPI berbasis aturan"]
+    C -->|likLevel| D["<b>Risk Fusion Engine</b><br/>LIK + BMKG"]
+
+    E["BMKG Open Data API"] --> F["Klasifikasi BMKG<br/>thresholdBMKG(B)"]
+    F -->|bmkgLevel| D
+
+    D -->|finalLevel| G{"finalLevel<br/>&ge; Waspada?"}
+    G -->|Tidak| H["<b>Status Normal</b><br/>Tidak ada peringatan"]
+    G -->|Ya| I["<i>Alert Dispatch</i>"]
+    I --> J["Web: SSE/Push<br/>WhatsApp: Redis &rarr; OpenClaw<br/>IoT: MQTT"]
+
+    classDef pink fill:#fde2e2,stroke:#c43b3b,stroke-width:1.5px,color:#111;
+    classDef blue fill:#eaf2ff,stroke:#4f7dbd,stroke-width:1.5px,color:#111;
+    classDef green fill:#e4f5df,stroke:#55a34f,stroke-width:1.5px,color:#111;
+    classDef yellow fill:#fff2c7,stroke:#d49a18,stroke-width:1.5px,color:#111;
+    classDef decision fill:#e5e7eb,stroke:#6b7280,stroke-width:1.5px,color:#111;
+
+    class A,B pink;
+    class C,D,E,F blue;
+    class H,I green;
+    class J yellow;
+    class G decision;

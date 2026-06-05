@@ -1,0 +1,48 @@
+% Mermaid source for preview/reference:
+% flowchart TD
+%   A["Laporan Masuk<br/>WhatsApp/Web"] --> B["Cek Ambang Batas<br/>>= 5 laporan/10 menit"]
+%   B --> C["LIK Inference Engine<br/>FastAPI berbasis aturan"]
+%   C -->|likLevel| D["Risk Fusion Engine<br/>LIK + BMKG"]
+%   E["BMKG Open Data API"] --> F["Klasifikasi BMKG<br/>thresholdBMKG(B)"]
+%   F -->|bmkgLevel| D
+%   D -->|finalLevel| G{"finalLevel<br/>>= Waspada?"}
+%   G -->|Tidak| H["Status Normal<br/>Tidak ada peringatan"]
+%   G -->|Ya| I["Alert Dispatch"]
+%   I --> J["Web: SSE/Push<br/>WhatsApp: Redis -> OpenClaw<br/>IoT: MQTT"]
+
+\begin{tikzpicture}[
+	font=\small,
+	node distance=1.05cm and 1.4cm,
+	report/.style={draw=red!65!black, rounded corners=4pt, fill=red!9, minimum width=4.25cm, minimum height=1.05cm, align=center},
+	process/.style={draw=blue!65!black, rounded corners=4pt, fill=blue!8, minimum width=4.25cm, minimum height=1.05cm, align=center},
+	status/.style={draw=green!55!black, rounded corners=4pt, fill=green!10, minimum width=3.25cm, minimum height=1.05cm, align=center},
+	channel/.style={draw=yellow!65!black, rounded corners=4pt, fill=yellow!16, minimum width=4.25cm, minimum height=1.25cm, align=center},
+	decision/.style={draw=gray!75!black, diamond, aspect=1.65, fill=gray!18, minimum width=2.9cm, minimum height=1.65cm, align=center, inner sep=1.5pt},
+	arrow/.style={-{Stealth[length=2.2mm]}, thick},
+	flowlabel/.style={font=\scriptsize, fill=white, inner sep=1pt}
+]
+
+\node[report] (report) {\textbf{Laporan Masuk}\\WhatsApp/Web};
+\node[report, below=of report] (threshold) {\textbf{Cek Ambang Batas}\\$\geq 5$ laporan/10 menit};
+\node[process, below=of threshold] (lik) {\textbf{LIK Inference Engine}\\FastAPI berbasis aturan};
+\node[process, below=1.2cm of lik] (fusion) {\textbf{Risk Fusion Engine}\\LIK + BMKG};
+\node[decision, below=1.25cm of fusion] (decision) {\textit{finalLevel}\\$\geq$ Waspada?};
+
+\node[process, right=2.6cm of lik] (bmkgapi) {BMKG Open Data API};
+\node[process, below=of bmkgapi] (bmkgclass) {Klasifikasi BMKG\\\textit{thresholdBMKG(B)}};
+
+\node[status, left=2.15cm of decision] (normal) {\textbf{Status Normal}\\Tidak ada peringatan};
+\node[status, right=2.15cm of decision] (dispatch) {\textit{Alert Dispatch}};
+\node[channel, below=of dispatch] (channels) {Web: SSE/Push\\WhatsApp: Redis $\rightarrow$ OpenClaw\\IoT: MQTT};
+
+\draw[arrow] (report) -- (threshold);
+\draw[arrow] (threshold) -- (lik);
+\draw[arrow] (lik) -- node[flowlabel, right] {\textit{likLevel}} (fusion);
+\draw[arrow] (bmkgapi) -- (bmkgclass);
+\draw[arrow] (bmkgclass.west) -- node[flowlabel, above] {\textit{bmkgLevel}} (fusion.east);
+\draw[arrow] (fusion) -- node[flowlabel, right] {\textit{finalLevel}} (decision);
+\draw[arrow] (decision.west) -- node[flowlabel, above] {Tidak} (normal.east);
+\draw[arrow] (decision.east) -- node[flowlabel, above] {Ya} (dispatch.west);
+\draw[arrow] (dispatch) -- (channels);
+
+\end{tikzpicture}

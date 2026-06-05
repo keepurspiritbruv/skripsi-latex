@@ -1,0 +1,538 @@
+﻿%!TEX root = ./template-skripsi.tex
+%-------------------------------------------------------------------------------
+%                            BAB III
+%               		METODOLOGI PENELITIAN
+%-------------------------------------------------------------------------------
+
+\chapter{METODOLOGI PENELITIAN}
+
+\section{Alat dan Bahan}
+	Alat dan bahan yang digunakan pada penelitian ini terbagi atas perangkat keras dan perangkat lunak.
+
+	\subsection{Perangkat Keras}
+		Perangkat keras yang digunakan dalam pengembangan dan pengujian sistem peringatan dini terintegrasi meliputi komponen untuk pengembangan aplikasi, server, serta perangkat pengujian antarmuka pengguna. Saluran IoT pada penelitian ini telah diimplementasikan dan diverifikasi fungsional secara lokal sebagai aktuator peringatan auditori.
+
+		\vspace{-0.5cm}
+
+		\begin{enumerate}[label=a.]
+		\begin{singlespace}
+		\itemsep0em
+			\item Laptop dengan prosesor AMD Ryzen 7 8845HS, RAM 16 GB, dan penyimpanan SSD 512 GB (satu unit),
+			\item VPS (\textit{Virtual Private Server}) dengan sistem operasi Linux, RAM 2 GB, dan koneksi internet publik (satu unit), digunakan untuk menjalankan kontainer Docker utama (\textit{backend}, \textit{frontend}, Redis, OpenClaw, dan layanan pendukung),
+			\item \textit{Smartphone} Android (satu unit), digunakan untuk pengujian saluran WhatsApp dan akses aplikasi web,
+			\item ESP32 Dev Module (satu unit) dan \textit{active buzzer} (satu unit), digunakan sebagai aktuator peringatan auditori pada saluran IoT. \textit{Active buzzer} berperan sebagai representasi skala laboratorium dari toa masjid atau pengeras suara komunitas pada penerapan lapangan. Komponen ini telah diimplementasikan dan diverifikasi fungsional dalam lingkungan jaringan lokal.
+		\end{singlespace}
+		\end{enumerate}
+
+	\subsection{Perangkat Lunak}
+		Perangkat lunak yang digunakan dalam penelitian ini mencakup \textit{framework} pengembangan, sistem manajemen basis data, \textit{gateway} pesan, serta alat bantu pengembangan dan pengujian.
+
+		\vspace{-0.5cm}
+
+		\begin{enumerate}[label=a.]
+		\begin{singlespace}
+		\itemsep0em
+			\item \textit{Hono} versi 4.x, \textit{framework} web ringan yang berjalan di atas runtime Bun sebagai \textit{backend API},
+			\item \textit{Bun} versi 1.x, runtime JavaScript/TypeScript berperforma tinggi sebagai lingkungan eksekusi \textit{backend},
+			\item \textit{Next.js} versi 16.x, \textit{framework} berbasis React untuk antarmuka pengguna (\textit{frontend}) dengan dukungan SSR,
+			\item \textit{TypeScript} versi 5, bahasa pemrograman bertipe statis yang digunakan pada seluruh lapisan aplikasi,
+			\item \textit{Drizzle ORM} versi 0.45.x, ORM modern untuk manajemen basis data SQLite dengan \textit{type-safe query},
+			\item \textit{SQLite} versi 3, basis data relasional \textit{embedded} yang berjalan sebagai berkas di dalam kontainer \textit{backend},
+			\item \textit{Redis} versi 7, penyimpanan \textit{in-memory} untuk antrian pesan (Redis Streams) dan \textit{cache},
+			\item \textit{FastAPI} versi 0.115.x, \textit{framework} Python untuk layanan inferensi LIK berbasis aturan,
+			\item \textit{OpenClaw} (\textit{self-hosted}), \textit{gateway} WhatsApp \textit{open-source} untuk integrasi pesan dua arah,
+			\item \textit{Eclipse Mosquitto} versi 2.x, \textit{broker} MQTT untuk saluran keluaran IoT,
+			\item \textit{Docker Engine} dan \textit{Docker Compose}, platform \textit{containerization} untuk menjalankan seluruh layanan,
+			\item \textit{Traefik} versi 3.x, \textit{reverse proxy} untuk rute lalu lintas HTTP berdasarkan nama domain,
+			\item \textit{Leaflet} versi 1.9.4, pustaka peta interaktif sumber terbuka untuk visualisasi lokasi pantai,
+			\item \textit{Tailwind CSS} versi 4, pustaka utilitas CSS untuk pembuatan antarmuka pengguna yang responsif,
+			\item \textit{Postman} atau \textit{cURL}, alat pengujian API untuk verifikasi \textit{endpoint},
+			\item \textit{Visual Studio Code}, editor teks sebagai lingkungan pengembangan utama.
+		\end{singlespace}
+		\end{enumerate}
+
+\section{Akuisisi dan Formalisasi Pengetahuan Lokal}
+
+	Akuisisi dan formalisasi pengetahuan lokal nelayan menjadi fondasi sistem peringatan dini serta mekanisme pemetaan laporan ke \textit{pipeline} klasifikasi risiko. Pengetahuan lokal (\textit{Local Indigenous Knowledge}, LIK) yang digunakan dalam penelitian ini bersumber dari penelitian~\cite{Fajrillah2026}, yang telah melakukan akuisisi dan formalisasi LIK nelayan di wilayah pesisir Aceh Besar dan D.I.\ Yogyakarta. Penelitian ini tidak melakukan akuisisi LIK baru, melainkan mengintegrasikan formalisasi LIK yang telah divalidasi ke dalam \textit{pipeline} peringatan dini terintegrasi. Dengan demikian, penelitian ini mengimplementasikan tahap ketiga berupa integrasi LIK ke dalam sistem peringatan, sebagaimana diidentifikasi oleh Fajrillah dkk.\ sebagai arah penelitian lanjutan. Dalam arsitektur sistem ini, LIK digunakan melalui mekanisme laporan \textit{crowdsourced}: nelayan mengamati kondisi lapangan berdasarkan tanda-tanda yang telah dikatalogkan dan mengirimkan laporan melalui WhatsApp (perintah !lapor) atau aplikasi web, yang kemudian diagregasi oleh sistem sebagai data masukan untuk \textit{pipeline} klasifikasi risiko.
+
+	\subsection{Sumber Data LIK}
+
+		Data LIK yang diintegrasikan ke dalam sistem berasal dari penelitian~\cite{Fajrillah2026}, yang melakukan akuisisi melalui wawancara semi-terstruktur dengan nelayan berpengalaman di wilayah pesisir Aceh Besar (Lampuuk, Ulee Lheue, Lhoknga) dan D.I.\ Yogyakarta (Depok, Samas). Tahapan akuisisi pada penelitian tersebut adalah sebagai berikut:
+
+		\begin{enumerate}[label=a.]
+		\begin{singlespace}
+		\itemsep0em
+			\item \textbf{Identifikasi narasumber}: pemilihan nelayan yang memiliki pengalaman melaut minimal 10 tahun dan diakui oleh komunitas setempat sebagai pemegang pengetahuan tradisional tentang pembacaan tanda alam,
+			\item \textbf{Wawancara semi-terstruktur}: pelaksanaan wawancara menggunakan panduan pertanyaan yang mencakup jenis tanda alam yang diamati, interpretasi terhadap setiap tanda, dan tingkat kepercayaan prediksi cuaca berdasarkan pengalaman personal,
+			\item \textbf{Dokumentasi}: pencatatan hasil wawancara dalam format elektronik dan diverifikasi melalui triangulasi dengan minimal dua narasumber per wilayah,
+			\item \textbf{Kompilasi}: pengumpulan dan penyusunan seluruh hasil wawancara ke dalam dokumen elektronik terstruktur yang memuat parameter laporan, lokasi pantai, kondisi cuaca, dan interpretasi risiko.
+		\end{singlespace}
+		\end{enumerate}
+
+		Hasil akuisisi penelitian~\cite{Fajrillah2026} menghasilkan katalog LIK beserta pemetaan ke dalam parameter terstruktur berupa tripel atribut-objek-nilai. Dari katalog tersebut, sepuluh tanda yang berkaitan dengan cuaca ekstrem digunakan sebagai dasar inferensi LIK dalam sistem peringatan dini yang dikembangkan.
+
+	\subsection{Proses Formalisasi}
+
+		Formalisasi pengetahuan lokal mengubah data LIK menjadi parameter terstruktur yang dapat diproses secara otomatis oleh sistem. Data LIK dari penelitian~\cite{Fajrillah2026} dikonversi menjadi parameter laporan yang digunakan dalam sistem. Dalam arsitektur yang dikembangkan, setiap laporan nelayan (reports) merekam kondisi lapangan pada satu lokasi pantai (beaches). Ketika jumlah laporan pada satu pantai mencapai ambang batas tertentu dalam jendela waktu tertentu, sistem secara otomatis mengeksekusi \textit{pipeline} klasifikasi risiko. Formalisasi pengetahuan lokal terjadi melalui dua mekanisme:
+
+		\begin{enumerate}[label=\arabic*.]
+		\begin{singlespace}
+		\itemsep0em
+			\item \textbf{Formalisasi eksplisit}: parameter laporan yang dikirimkan nelayan (kondisi angin, arah angin, deskripsi cuaca) dikategorikan ke dalam label terstruktur sehingga dapat dicocokkan dengan katalog LIK,
+			\item \textbf{Formalisasi aturan}: kode LIK yang teridentifikasi dipetakan ke tingkat risiko berdasarkan katalog dan relasi logika yang telah diformalkan oleh penelitian rujukan.
+		\end{singlespace}
+		\end{enumerate}
+
+		Alur proses formalisasi pengetahuan lokal nelayan ditunjukkan pada Gambar~\ref{fig:flow_lik_formalisasi}.
+
+		\begin{figure}[htbp]
+			\centering
+			\includegraphics[width=0.85\textwidth]{gambar/proses_formalisasi_localknowledge.png}
+			\caption{Diagram alur proses formalisasi pengetahuan lokal nelayan.}
+			\label{fig:flow_lik_formalisasi}
+		\end{figure}
+
+		Berdasarkan Gambar~\ref{fig:flow_lik_formalisasi}, proses formalisasi dimulai dari observasi lapangan oleh nelayan yang diidentifikasi sebagai kode LIK, kemudian dicocokkan dengan tripel atribut-objek-nilai. Setelah pemeriksaan relasi AND/OR, kode diklasifikasikan berdasarkan tingkat eskalasi dan dihasilkan rekomendasi aksi yang sesuai.
+
+	\subsection{Pemetaan Laporan ke \textit{Pipeline} Klasifikasi Risiko}
+
+		Alur pemrosesan laporan nelayan mencakup penerimaan, klasifikasi risiko, dan diseminasi peringatan multisaluran. Ketika nelayan mengirimkan laporan kondisi lapangan melalui WhatsApp atau aplikasi web, sistem memproses laporan tersebut dengan tahapan:
+
+		\begin{enumerate}[label=\arabic*.]
+		\begin{singlespace}
+		\itemsep0em
+			\item Penerimaan data laporan yang mencakup lokasi pantai, kondisi cuaca, dan deskripsi dari pengguna,
+			\item Penyimpanan laporan ke tabel reports melalui GET /api/report/submit dan pengambilan \textit{snapshot} data BMKG terbaru ke tabel bmkgSnapshots,
+			\item Pengiriman data laporan ke layanan inferensi LIK untuk menghasilkan tingkat risiko LIK, dengan hasil disimpan ke tabel likInferences,
+			\item Fusi risiko antara tingkat risiko LIK dan data BMKG, dengan hasil disimpan ke tabel riskFusionResults,
+			\item Jika klasifikasi mengindikasikan risiko tinggi, penerbitan peringatan dan distribusi multisaluran ke WhatsApp (melalui Redis Stream $\to$ OpenClaw), aplikasi web (melalui SSE/\textit{push notification}), dan IoT (melalui MQTT \textit{broker}).
+		\end{singlespace}
+		\end{enumerate}
+
+		Mekanisme ini memungkinkan sistem menjaga konteks pengetahuan lokal yang mendasari setiap laporan sekaligus mengotomatisasi proses klasifikasi risiko dan diseminasi peringatan.
+
+		\subsubsection{LIK Inference Engine}
+
+		LIK Inference Engine merupakan komponen yang menerjemahkan laporan nelayan berbasis LIK menjadi tingkat risiko awal melalui pencocokan kode LIK terformalisasi, filter tanda terpercaya, dan evaluasi relasi logika AND/OR. Alur kerja LIK Inference Engine ditunjukkan pada Gambar~\ref{fig:flow_lik_inference}.
+
+		\begin{figure}[htbp]
+			\centering
+			\includegraphics[width=0.85\textwidth]{gambar/diagramLIKInference.png}
+			\caption{Diagram alur LIK Inference Engine.}
+			\label{fig:flow_lik_inference}
+		\end{figure}
+
+		Berdasarkan Gambar~\ref{fig:flow_lik_inference}, input berupa kode LIK dari laporan nelayan terlebih dahulu difilter melalui daftar tanda terpercaya (\textit{Trusted Signs}). Kode yang lolos filter dievaluasi melalui mekanisme eskalasi berbasis relasi AND/OR dan profil komunitas lokal untuk menghasilkan tingkat risiko LIK. Algoritma LIK Inference Engine disajikan pada Algoritma~\ref{alg:lik_inference}.
+
+		\begin{algorithm}[htbp]
+			\caption{LIK Inference Engine}
+			\label{alg:lik_inference}
+			\begin{algorithmic}[1]
+				\Require kumpulan laporan nelayan $\mathcal{R}$ pada pantai $p$
+				\Require katalog LIK terformalisasi $\mathcal{K}$ (tripel atribut-objek-nilai)
+				\Ensure hasil inferensi LIK $L$
+				\State $\Sigma \leftarrow \emptyset$
+				\For{setiap laporan $r \in \mathcal{R}$}
+					\State $c \leftarrow \text{pencocokanTripel}(r, \mathcal{K})$
+					\If{$c \in \text{TrustedSigns}$}
+						\State $\Sigma \leftarrow \Sigma \cup \{c.\text{tingkatEskalasi}\}$
+					\Else
+						\State $\Sigma \leftarrow \Sigma \cup \{\texttt{Normal}\}$
+					\EndIf
+				\EndFor
+				\State $\textit{likLevel} \leftarrow \text{evaluasiRelasiAND\_OR}(\Sigma)$
+				\State $\phi \leftarrow \text{komunitasProfil}(p)$
+				\State $L \leftarrow \{\text{level}: \textit{likLevel}, \text{profil}: \phi, \text{sumber}: \texttt{LIK}\}$
+				\State \Return $L$
+			\end{algorithmic}
+		\end{algorithm}
+
+		Pada Algoritma~\ref{alg:lik_inference}, setiap laporan nelayan dicocokkan dengan katalog LIK terformalisasi. Kode LIK yang termasuk dalam daftar tanda terpercaya diberi tingkat eskalasi sesuai katalog, sedangkan kode yang tidak lolos filter ditandai sebagai Normal. Seluruh sinyal LIK kemudian dievaluasi melalui relasi AND/OR untuk menentukan tingkat risiko LIK. Profil komunitas lokal dipertahankan sebagai konteks untuk penyusunan pesan peringatan.
+
+		\subsubsection{Risk Fusion Engine}
+
+		Risk Fusion Engine merupakan komponen fusi risiko yang menggabungkan dua sumber peringatan, yaitu hasil LIK Inference Engine dan status cuaca BMKG. Komponen ini menggunakan logika OR: peringatan dapat dipicu oleh LIK atau BMKG, dan tingkat akhir ditentukan oleh tingkat risiko tertinggi dari kedua sumber. Alur kerja Risk Fusion Engine ditunjukkan pada Gambar~\ref{fig:flow_risk_fusion}.
+
+		\begin{figure}[htbp]
+			\centering
+			\includegraphics[width=0.85\textwidth]{gambar/flowriskfusion.png}
+			\caption{Diagram alur Risk Fusion Engine.}
+			\label{fig:flow_risk_fusion}
+		\end{figure}
+
+		Berdasarkan Gambar~\ref{fig:flow_risk_fusion}, dua sinyal masukan dievaluasi secara bersamaan. Hasil LIK Inference Engine dan status cuaca BMKG terkini dipetakan ke tingkat risiko yang sama, kemudian digabungkan menggunakan fungsi maksimum. Hasil evaluasi mencatat tingkat akhir, kesesuaian antar sumber, dan sumber aktif yang memicu peringatan. Algoritma Risk Fusion Engine disajikan pada Algoritma~\ref{alg:risk_fusion}.
+
+		\begin{algorithm}[htbp]
+			\caption{Risk Fusion Engine}
+			\label{alg:risk_fusion}
+			\begin{algorithmic}[1]
+				\Require hasil LIK Inference Engine $L$
+				\Require \textit{snapshot} cuaca BMKG $B$
+				\Ensure hasil fusi risiko $F$
+				\State $\textit{likLevel} \leftarrow L.\text{level}$
+				\State $\textit{bmkgLevel} \leftarrow \operatorname{thresholdBMKG}(B)$
+				\State $\textit{finalLevel} \leftarrow \max(\textit{likLevel}, \textit{bmkgLevel})$
+				\State $\textit{agreement} \leftarrow (\textit{likLevel} = \textit{bmkgLevel})$
+				\State $\textit{activeSources} \leftarrow \{s \mid s \in \{\texttt{LIK}, \texttt{BMKG}\},\ \text{level}(s) \geq \texttt{Waspada}\}$
+				\State $F \leftarrow \{\textit{finalLevel}, \textit{agreement}, \textit{activeSources}, \textit{likLevel}, \textit{bmkgLevel}\}$
+				\If{$\textit{finalLevel} \geq \texttt{Waspada}$}
+					\For{setiap saluran $ch \in \{\text{Web}, \text{WhatsApp}, \text{IoT}\}$}
+						\State distribusiPeringatan($F$, $ch$)
+					\EndFor
+				\Else
+					\State simpanStatusNormal($F$)
+				\EndIf
+				\State \Return $F$
+			\end{algorithmic}
+		\end{algorithm}
+
+		Pada Algoritma~\ref{alg:risk_fusion}, tingkat risiko LIK diambil dari hasil LIK Inference Engine, sedangkan tingkat risiko BMKG dihitung dari \textit{snapshot} cuaca menggunakan fungsi $\operatorname{thresholdBMKG}(B)$ yang menerapkan ambang batas terhadap parameter cuaca BMKG. Tingkat akhir diperoleh melalui $\max(\textit{likLevel}, \textit{bmkgLevel})$ sehingga salah satu sumber dapat memicu peringatan. Sistem juga mencatat apakah kedua sumber memberikan tingkat yang sama serta sumber mana yang aktif untuk mendukung audit keputusan.
+
+\section{Desain Arsitektur Sistem}
+
+	Desain arsitektur sistem peringatan dini terdistribusi mencakup diagram arsitektur, komponen, model data, dan alur data. Sistem peringatan dini yang dikembangkan mengadopsi arsitektur terdistribusi berbasis \textit{microservice} yang dijalankan dalam kontainer Docker terpisah, dikoordinasikan melalui Docker Compose dan Traefik sebagai \textit{reverse proxy}. Arsitektur ini memisahkan tanggung jawab \textit{backend} (Hono+Bun), \textit{frontend} (Next.js), layanan inferensi LIK (FastAPI), antrian pesan (Redis), integrasi WhatsApp (OpenClaw Bridge), dan komunikasi IoT (Mosquitto MQTT) ke dalam kontainer yang masing-masing dapat diskalakan dan diperbarui secara independen.
+
+	\subsection{Diagram Arsitektur Sistem}
+
+		Gambar~\ref{fig:arsitektur_sistem} menunjukkan arsitektur keseluruhan sistem peringatan dini yang dikembangkan.
+
+		\begin{figure}[htbp]
+			\centering
+			\includegraphics[width=0.95\textwidth]{gambar/diagram_arsitektur_sistem.png}
+			\caption{Diagram arsitektur sistem peringatan dini terdistribusi berbasis Docker.}
+			\label{fig:arsitektur_sistem}
+		\end{figure}
+
+	\subsection{Komponen Arsitektur}
+
+		Komponen arsitektur pada Gambar~\ref{fig:arsitektur_sistem} terdiri atas empat lapisan:
+
+		\begin{enumerate}[label=a.]
+		\begin{singlespace}
+		\itemsep0em
+			\item \textbf{Lapisan Pengguna}: terdiri atas \textit{browser} yang mengakses antarmuka aplikasi web di samudraapp.id dan \textit{smartphone} yang berinteraksi dengan sistem melalui WhatsApp (perintah !lapor dan !peringatan).
+			\item \textbf{Lapisan Eksternal}: terdiri atas layanan luar dan saluran keluaran. \textit{BMKG Open Data API} menyediakan data prakiraan cuaca melalui HTTP GET. \textit{OpenClaw Gateway} menjembatani komunikasi dua arah antara WhatsApp dan \textit{OpenClaw Bridge} melalui WebSocket. Saluran IoT melalui MQTT menghubungkan \textit{backend} ke perangkat ESP32 Dev Module sebagai aktuator peringatan auditori. \textit{FastAPI LIK Service} menyediakan inferensi klasifikasi risiko berbasis LIK.
+			\item \textbf{Lapisan Aplikasi}: seluruh komponen berjalan sebagai kontainer Docker yang dikoordinasikan oleh Docker Compose pada satu VPS. \textit{Traefik} bertindak sebagai \textit{reverse proxy} yang mengarahkan lalu lintas HTTPS: samudraapp.id ke \textit{Next.js Frontend} dan api.samudraapp.id ke \textit{Hono dan Bun Backend}. \textit{Backend} menangani seluruh logika bisnis melalui \textit{endpoint} API (/api/report/submit, /api/alerts, /api/bmkg, /api/openclaw/webhook, /api/sse, /api/ws, /api/push) menggunakan Drizzle ORM untuk kueri basis data SQLite. \textit{Redis} berfungsi sebagai antrian pesan (Redis Streams) yang menghubungkan \textit{backend} dengan \textit{OpenClaw Bridge} dan sebagai \textit{cache}. \textit{Mosquitto MQTT Broker} menyalurkan pesan peringatan ke perangkat ESP32 Dev Module melalui protokol MQTT.
+			\item \textbf{Lapisan Data}: \textit{SQLite} berjalan sebagai berkas (disaster.db) pada \textit{volume persisten} Docker di dalam kontainer \textit{backend}, menyimpan seluruh data aplikasi tanpa memerlukan server basis data terpisah.
+		\end{singlespace}
+		\end{enumerate}
+
+		Spesifikasi \textit{endpoint} API yang ditangani oleh \textit{backend} Hono+Bun disajikan pada Tabel~\ref{tab:api_endpoints}.
+
+		\begin{table}[htbp]
+			\centering
+			\caption{Spesifikasi \textit{endpoint} API sistem peringatan dini}
+			\label{tab:api_endpoints}
+			\begin{tabular}{|>{\raggedright\arraybackslash}p{3cm}|c|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{3cm}|}
+				\hline
+				\textbf{Endpoint} & \textbf{Metode HTTP} & \textbf{Fungsi} & \textbf{Sumber Data} \\
+				\hline
+				/api/report/submit & GET & Menerima dan menyimpan laporan kondisi lapangan dari nelayan melalui parameter kueri & Formulir web, WhatsApp \\
+				\hline
+				/api/alerts & GET & Mengambil daftar peringatan aktif & Tabel riskFusionResults \\
+				\hline
+				/api/bmkg & GET & Mengambil dan menyimpan \textit{snapshot} data cuaca BMKG terbaru & BMKG Open Data API \\
+				\hline
+				/api/openclaw/webhook & POST & Menerima pesan masuk dari OpenClaw Gateway & OpenClaw Bridge \\
+				\hline
+				/api/sse & GET & Mengirimkan pembaruan peringatan secara \textit{real-time} melalui SSE & Tabel riskFusionResults \\
+				\hline
+				/api/push/vapid-public-key & GET & Mengambil kunci publik VAPID untuk registrasi \textit{push notification} & Konfigurasi VAPID \\
+				\hline
+				/api/push/subscribe & POST & Menyimpan \textit{subscription push notification} browser pengguna & Redis Hash \\
+				\hline
+				/api/push/unsubscribe & POST & Menghapus \textit{subscription push notification} dari Redis Hash & Redis Hash \\
+				\hline
+			\end{tabular}
+		\end{table}
+
+		Berdasarkan Tabel~\ref{tab:api_endpoints}, delapan \textit{endpoint} API melayani fungsi penerimaan laporan, pengambilan data cuaca, penerimaan pesan WhatsApp, distribusi peringatan melalui saluran web, serta manajemen \textit{push notification}.
+
+	\subsection{Model Data}
+
+		Skema basis data relasional digunakan untuk menyimpan seluruh data pada sistem peringatan dini. Skema basis data didefinisikan melalui Drizzle ORM dengan lima tabel relasional yang mencerminkan alur data \textit{pipeline} peringatan dini. Relasi antartabel dinyatakan sebagai:
+
+		$$\texttt{beaches} \xrightarrow{1..N} \texttt{reports} \xrightarrow{1..N} \texttt{likInferences}$$
+		$$\texttt{beaches} \xrightarrow{1..N} \texttt{bmkgSnapshots}$$
+		$$\texttt{likInferences} \xrightarrow{1..1} \texttt{riskFusionResults}$$
+
+		Penjelasan setiap tabel disajikan pada Tabel~\ref{tab:model_data}.
+
+		\begin{table}[htbp]
+			\centering
+			\caption{Model data sistem peringatan dini}
+			\label{tab:model_data}
+			\begin{tabular}{|l|p{4.5cm}|p{5cm}|}
+				\hline
+				\textbf{Tabel} & \textbf{Atribut Utama} & \textbf{Fungsi} \\
+				\hline
+				beaches & id, name, lat, lng, adm4 & Menyimpan data lima lokasi pantauan: Lampuuk, Ulee Lheue, Depok, Samas, Lhoknga \\
+				\hline
+				reports & id, beachId, condition, description, createdAt & Menyimpan laporan kondisi lapangan dari nelayan yang dikirim melalui WhatsApp atau web \\
+				\hline
+				likInferences & id, reportId, riskLevel, matchedSigns, inferredAt & Menyimpan hasil inferensi LIK untuk setiap laporan \\
+				\hline
+				bmkgSnapshots & id, beachId, temperature, humidity, windSpeed, weather, fetchedAt & Menyimpan \textit{snapshot} data cuaca BMKG terbaru untuk setiap pantai \\
+				\hline
+				riskFusionResults & id, inferenceId, bmkgSnapshotId, finalLevel, agreement, activeSources, notes, createdAt & Menyimpan hasil fusi risiko antara inferensi LIK dan data BMKG \\
+				\hline
+			\end{tabular}
+		\end{table}
+
+	\subsection{Alur Data Sistem}
+
+		Alur data sistem peringatan dini mencakup arus masukan dan keluaran, mulai dari penerimaan laporan hingga distribusi peringatan ke seluruh saluran komunikasi.
+
+		Alur data masukan dari pelaporan masyarakat hingga \textit{pipeline} klasifikasi risiko ditampilkan pada Gambar~\ref{fig:alur_data}.
+
+		\begin{figure}[htbp]
+			\centering
+			\includegraphics[width=0.95\textwidth]{gambar/data_arus_masukan.png}
+			\caption{Diagram alur data arus masukan: pelaporan masyarakat ke \textit{pipeline} klasifikasi risiko.}
+			\label{fig:alur_data}
+		\end{figure}
+
+		Alur masukan dimulai dari dua sumber: pengguna aplikasi web yang mengakses halaman pelaporan melalui \textit{browser}, dan nelayan yang mengirimkan pesan perintah !lapor melalui WhatsApp. Pesan WhatsApp diterima oleh OpenClaw Bridge dan diteruskan ke /api/openclaw/webhook pada \textit{backend}. Kedua masukan melewati \textit{API Gateway} yang menjalankan validasi dan parsing. Data yang valid disimpan ke tabel reports melalui /api/report/submit. Secara paralel, sistem mengambil \textit{snapshot} data BMKG terbaru ke tabel bmkgSnapshots, mengirimkan data laporan ke layanan FastAPI untuk inferensi LIK (disimpan ke likInferences), dan melakukan fusi risiko dengan data BMKG (disimpan ke riskFusionResults).
+
+		Alur pemrosesan pesan WhatsApp dari penerimaan hingga penyimpanan ke basis data ditunjukkan pada Gambar~\ref{fig:flow_whatsapp_parsing}.
+
+		\begin{figure}[htbp]
+			\centering
+			\includegraphics[width=0.85\textwidth]{gambar/alur pemrosesan pesan whatsapp masuk.png}
+			\caption{Diagram alur pemrosesan pesan WhatsApp masuk.}
+			\label{fig:flow_whatsapp_parsing}
+		\end{figure}
+
+		Berdasarkan Gambar~\ref{fig:flow_whatsapp_parsing}, pesan WhatsApp masuk diterima oleh OpenClaw Gateway dan diteruskan ke \textit{backend} melalui \textit{webhook}. Command Parser mengidentifikasi perintah (!lapor atau !peringatan), mengekstraksi parameter dari isi pesan, dan menyimpan data ke basis data. Spesifikasi perintah WhatsApp yang didukung oleh sistem disajikan pada Tabel~\ref{tab:whatsapp_commands}.
+
+		\begin{table}[htbp]
+			\centering
+			\caption{Spesifikasi perintah WhatsApp sistem peringatan dini}
+			\label{tab:whatsapp_commands}
+			\begin{tabular}{|l|p{4.5cm}|p{5cm}|}
+				\hline
+				\textbf{Perintah} & \textbf{Format Pesan} & \textbf{Respons Sistem} \\
+				\hline
+				!lapor & \texttt{!lapor <pantai> <kondisi angin> <arah angin> <deskripsi cuaca>} & Konfirmasi penerimaan laporan beserta ID laporan dan status penyimpanan ke basis data \\
+				\hline
+				!peringatan & \texttt{!peringatan <pantai>} & Daftar peringatan aktif pada pantai yang diminta \\
+				\hline
+			\end{tabular}
+		\end{table}
+
+		Berdasarkan Tabel~\ref{tab:whatsapp_commands}, dua perintah WhatsApp didukung oleh sistem. Perintah !lapor digunakan untuk mengirimkan laporan kondisi lapangan dengan parameter terstruktur, sedangkan perintah !peringatan digunakan untuk memeriksa status peringatan aktif pada lokasi tertentu.
+
+		Alur data keluaran dari distribusi peringatan ke tiga saluran komunikasi ditampilkan pada Gambar~\ref{fig:alur_data_output}.
+
+		\begin{figure}[htbp]
+			\centering
+			% Mermaid source: gambar/data_aurus_keluaran.mmd
+			\resizebox{0.62\textwidth}{!}{\input{gambar/data_aurus_keluaran.tex}}
+			\caption{Diagram alur data arus keluaran: distribusi peringatan ke tiga saluran komunikasi.}
+			\label{fig:alur_data_output}
+		\end{figure}
+
+		Alur keluaran dipicu secara otomatis ketika jumlah laporan pada satu lokasi pantai mencapai ambang batas (lima laporan dalam jendela waktu 10 menit). Sistem mengeksekusi \textit{pipeline} klasifikasi risiko: LIK Inference Engine menghasilkan tingkat risiko LIK, kemudian Risk Fusion Engine menggabungkannya dengan tingkat risiko BMKG melalui logika OR. Jika tingkat akhir mengindikasikan risiko Waspada atau lebih tinggi, \textit{Alert Dispatch} mendistribusikan peringatan secara paralel ke tiga saluran:
+
+		\begin{enumerate}[label=a.]
+		\begin{singlespace}
+		\itemsep0em
+			\item \textit{Saluran Aplikasi Web}: peringatan dikirim melalui SSE (\textit{Server-Sent Events}) dan Web Push API ke \textit{browser} pengguna yang sedang membuka dasbor,
+			\item \textit{Saluran WhatsApp}: \textit{backend} menerbitkan pesan ke Redis Stream openclaw:outbound, yang dikonsumsi oleh OpenClaw Bridge dan diteruskan ke WhatsApp,
+			\item \textit{Saluran IoT}: \textit{backend} memublikasikan pesan ke topik MQTT (contoh: alert/pantai\_lampuuk) pada \textit{broker} Mosquitto yang diterima oleh perangkat ESP32 Dev Module untuk mengaktifkan \textit{active buzzer} sebagai aktuator peringatan auditori.
+		\end{singlespace}
+		\end{enumerate}
+
+		Pendekatan ini mengeliminasi ketergantungan pada penerbitan peringatan manual oleh administrator karena peringatan dipicu secara otomatis berdasarkan akumulasi laporan \textit{crowdsourced} dan hasil fusi risiko antara LIK dan BMKG.
+
+		Alur distribusi peringatan melalui MQTT ke perangkat IoT ditunjukkan pada Gambar~\ref{fig:flow_mqtt_alert}.
+
+		\begin{figure}[htbp]
+			\centering
+			% Mermaid source: gambar/flow_mqtt_alert.mmd
+			\resizebox{0.95\textwidth}{!}{\input{gambar/flow_mqtt_alert.tex}}
+			\caption{Diagram alur distribusi peringatan melalui MQTT ke perangkat IoT.}
+			\label{fig:flow_mqtt_alert}
+		\end{figure}
+
+		Berdasarkan Gambar~\ref{fig:flow_mqtt_alert}, hasil Risk Fusion Engine yang memenuhi ambang peringatan (tingkat Siaga atau Ekstrem) dipublikasikan oleh \textit{backend} ke topik MQTT pada \textit{broker} Mosquitto. Perangkat ESP32 Dev Module yang berlangganan ke topik tersebut menerima pesan dan mengaktifkan \textit{active buzzer} sebagai aktuator peringatan auditori. Verifikasi fungsional saluran ini dilakukan dalam lingkungan jaringan lokal.
+
+		\textit{Pipeline} peringatan lengkap dari penerimaan laporan hingga distribusi multisaluran ditampilkan pada Gambar~\ref{fig:pipeline_alert}.
+
+		\begin{figure}[htbp]
+			\centering
+			% Mermaid source: gambar/pipeline_peringatan.mmd
+			\resizebox{0.84\textwidth}{!}{\input{gambar/pipeline_peringatan.tex}}
+			\caption{Diagram \textit{pipeline} peringatan lengkap dari laporan masuk hingga distribusi multisaluran.}
+			\label{fig:pipeline_alert}
+		\end{figure}
+
+		Berdasarkan Gambar~\ref{fig:pipeline_alert}, \textit{pipeline} dimulai dari penerimaan laporan melalui dua saluran masukan (web dan WhatsApp), dilanjutkan dengan klasifikasi risiko oleh LIK Inference Engine dan Risk Fusion Engine, dan diakhiri dengan diseminasi peringatan ke tiga saluran keluaran (web, WhatsApp, IoT). \textit{Pipeline} ini berjalan secara otomatis tanpa intervensi manual setelah laporan masuk, sehingga seluruh mata rantai dari observasi lapangan hingga penerimaan peringatan oleh masyarakat terhubung dalam satu alur terintegrasi.
+
+\section{Alur Penelitian}
+	Alur penelitian mengikuti pendekatan \textit{Research and Development} (R\&D) yang terdiri atas beberapa tahapan sekuensial. Tahap pertama adalah studi literatur yang mencakup kajian terhadap sistem peringatan dini, integrasi saluran komunikasi, dan pengetahuan lokal nelayan. Tahap kedua adalah integrasi formalisasi pengetahuan lokal yang bersumber dari penelitian~\cite{Fajrillah2026} ke dalam \textit{pipeline} klasifikasi risiko sistem. Tahap ketiga adalah perancangan arsitektur sistem terdistribusi yang mencakup desain basis data, \textit{endpoint} API, LIK Inference Engine, Risk Fusion Engine, dan integrasi saluran komunikasi. Tahap keempat adalah implementasi dan pengembangan sistem menggunakan Hono, Next.js, Drizzle, FastAPI, OpenClaw, Mosquitto MQTT sebagai saluran IoT, serta firmware ESP32. Tahap kelima adalah verifikasi fungsional sistem yang mencakup pengujian penerimaan laporan, \textit{pipeline} klasifikasi risiko, diseminasi peringatan pada seluruh saluran (web, WhatsApp, dan IoT), serta verifikasi fungsionalitas IoT dalam lingkungan jaringan lokal. Tahap keenam adalah analisis hasil dan penulisan skripsi.
+
+\section{Tahapan Pelaksanaan}
+
+	Tahapan pelaksanaan penelitian bergerak dari studi literatur hingga analisis hasil.
+
+	\subsection{Tahap 1: Studi Literatur}
+		Studi literatur dilakukan dengan mengkaji jurnal ilmiah, laporan resmi dari BMKG dan BNPB, serta dokumentasi teknis dari \textit{framework} dan pustaka yang digunakan. Hasil studi literatur dirangkum dalam BAB I (pendahuluan) dan BAB II (tinjauan pustaka dan landasan teori) dari skripsi ini.
+
+	\subsection{Tahap 2: Akuisisi dan Formalisasi Pengetahuan Lokal}
+		Pengetahuan lokal nelayan yang diintegrasikan ke dalam sistem bersumber dari penelitian~\cite{Fajrillah2026}, yang telah melakukan wawancara semi-terstruktur di wilayah pesisir Aceh Besar (Lampuuk, Ulee Lheue, Lhoknga) dan D.I.\ Yogyakarta (Depok, Samas). Sepuluh tanda LIK yang berkaitan dengan cuaca ekstrem telah diseleksi dan divalidasi dalam penelitian tersebut. Pada tahap ini, formalisasi LIK tersebut diintegrasikan menjadi parameter laporan yang digunakan dalam \textit{pipeline} klasifikasi risiko sistem.
+
+	\subsection{Tahap 3: Perancangan Sistem}
+		Perancangan sistem mencakup empat aspek utama:
+		\begin{enumerate}[label=\arabic*.]
+		\begin{singlespace}
+		\itemsep0em
+			\item \textbf{Desain basis data}: penentuan lima tabel relasional (beaches, reports, likInferences, bmkgSnapshots, riskFusionResults) beserta relasi dan kendala integritas menggunakan Drizzle ORM Schema,
+			\item \textbf{Desain API}: penentuan kelompok \textit{endpoint} REST dan \textit{real-time} (/api/report/submit, /api/alerts, /api/bmkg, /api/openclaw/webhook, /api/sse, /api/ws, /api/push) dengan metode HTTP, parameter, dan respons yang terdefinisi,
+			\item \textbf{Desain \textit{pipeline} LIK}: perancangan layanan FastAPI untuk inferensi klasifikasi risiko berbasis LIK dan mekanisme fusi risiko dengan data BMKG,
+			\item \textbf{Desain integrasi saluran}: perancangan alur komunikasi dengan OpenClaw Bridge untuk WhatsApp (melalui Redis Streams), Mosquitto MQTT untuk IoT, dan SSE/Web Push untuk aplikasi web.
+		\end{singlespace}
+		\end{enumerate}
+
+	\subsection{Tahap 4: Implementasi Sistem}
+		Implementasi dilakukan dengan pendekatan iteratif menggunakan arsitektur terdistribusi berbasis Docker. Komponen-komponen yang dikembangkan meliputi:
+		\begin{enumerate}[label=\arabic*.]
+		\begin{singlespace}
+		\itemsep0em
+			\item \textit{Backend API} Hono+Bun yang menangani seluruh \textit{endpoint}, validasi laporan, dan koordinasi \textit{pipeline} klasifikasi risiko,
+			\item Layanan FastAPI yang menerima data laporan dan menghasilkan inferensi klasifikasi risiko berbasis LIK,
+			\item Modul pelaporan (/api/report/submit) yang menerima laporan dari aplikasi web dan WhatsApp, menyimpan ke tabel reports, mengambil \textit{snapshot} BMKG, dan memicu \textit{pipeline} LIK,
+			\item Modul peringatan (/api/alerts) yang memeriksa ambang batas laporan per pantai dan mendistribusikan peringatan secara otomatis ke seluruh saluran,
+			\item Modul integrasi WhatsApp melalui OpenClaw Bridge yang menerima pesan masuk (!lapor, !peringatan) dan mengirimkan peringatan keluaran melalui Redis Streams,
+			\item Modul komunikasi IoT melalui Mosquitto MQTT \textit{broker} sebagai saluran keluaran peringatan ke perangkat ESP32 Dev Module,
+			\item \textit{Frontend} Next.js yang menyajikan dasbor peringatan, formulir pelaporan, dan pembaruan \textit{real-time} melalui SSE dan Web Push API,
+			\item Konfigurasi Docker Compose yang mengorkestrasi enam kontainer (Redis, FastAPI LIK, Hono Backend, Next.js Frontend, OpenClaw Bridge, Mosquitto MQTT) dengan Traefik sebagai \textit{reverse proxy}.
+		\end{singlespace}
+		\end{enumerate}
+
+	\subsection{Tahap 5: Verifikasi Fungsional Sistem}
+		Verifikasi fungsional dilakukan untuk memastikan bahwa setiap komponen dan alur data pada sistem peringatan dini berfungsi sesuai spesifikasi yang dirancang. Pengujian mencakup tiga aspek utama: penerimaan laporan melalui saluran masukan, \textit{pipeline} klasifikasi risiko, dan diseminasi peringatan melalui saluran keluaran. Selain itu, dilakukan verifikasi terhadap fungsionalitas PWA dan integrasi \textit{end-to-end} pada komponen aplikasi. Detail skenario verifikasi diuraikan pada Subbab~\ref{subsec:skenario_pengujian}.
+
+	\subsection{Tahap 6: Analisis Hasil dan Penulisan Skripsi}
+		Hasil verifikasi fungsional dianalisis berdasarkan kriteria kelulusan setiap skenario pengujian. Setiap skenario dinilai lulus apabila seluruh langkah verifikasi menghasilkan keluaran yang sesuai dengan spesifikasi. Hasil analisis disajikan dalam BAB IV, sedangkan kesimpulan dan saran dirangkum dalam BAB V.
+
+\section{Skenario Pengujian}
+\label{subsec:skenario_pengujian}
+
+	Pengujian bertujuan untuk memverifikasi fungsionalitas setiap komponen dan alur data pada sistem peringatan dini terintegrasi. Verifikasi dilakukan dengan memastikan bahwa setiap masukan menghasilkan keluaran yang sesuai dengan spesifikasi desain, baik pada arus masukan, \textit{pipeline} klasifikasi risiko, maupun arus keluaran.
+
+	\subsection{Kriteria Verifikasi}
+
+		Setiap skenario pengujian dievaluasi berdasarkan kriteria kelulusan yang telah ditentukan. Skenario dinyatakan lulus apabila seluruh langkah verifikasi menghasilkan keluaran yang sesuai dengan spesifikasi yang dirancang. Kriteria kelulusan meliputi:
+
+		\begin{enumerate}[label=\arabic*.]
+		\begin{singlespace}
+		\itemsep0em
+			\item \textit{endpoint} API mengembalikan respons HTTP dengan kode yang sesuai,
+			\item data tersimpan pada tabel basis data yang benar dengan atribut yang lengkap,
+			\item layanan inferensi LIK dan Risk Fusion Engine menghasilkan kelas risiko yang valid (Normal/Waspada/Siaga/Ekstrem),
+			\item peringatan terdistribusi ke saluran yang dituju dengan konten yang benar,
+			\item saluran IoT menghasilkan pesan MQTT yang diterima oleh perangkat ESP32 dan memicu aktivasi \textit{active buzzer},
+			\item fungsionalitas PWA memenuhi persyaratan \textit{installability} dan \textit{service worker} aktif.
+		\end{singlespace}
+		\end{enumerate}
+
+	\subsection{Skenario Verifikasi Fungsional}
+
+		Skenario verifikasi fungsional diuraikan pada Tabel~\ref{tab:skenario_verifikasi}.
+
+		\begin{longtable}{|c|p{3cm}|>{\raggedright\arraybackslash}p{6.5cm}|}
+			\caption{Skenario verifikasi fungsional sistem peringatan dini}
+			\label{tab:skenario_verifikasi} \\
+			\hline
+			\textbf{Kode} & \textbf{Aspek} & \textbf{Prosedur Verifikasi} \\
+			\hline
+			\endfirsthead
+
+			\hline
+			\textbf{Kode} & \textbf{Aspek} & \textbf{Prosedur Verifikasi} \\
+			\hline
+			\endhead
+
+			TF-01 & Penerimaan laporan melalui web & Pengguna mengirimkan laporan kondisi cuaca melalui formulir pelaporan pada aplikasi web. Diverifikasi bahwa \textit{endpoint} GET /api/report/submit mengembalikan respons berhasil dan data tersimpan pada tabel reports. \\
+			\hline
+			TF-02 & Penerimaan laporan melalui WhatsApp & Nelayan mengirimkan pesan perintah !lapor melalui WhatsApp. Diverifikasi bahwa pesan diterima oleh OpenClaw Bridge, diteruskan ke /api/openclaw/webhook, diproses dengan benar, dan data tersimpan pada tabel reports. \\
+			\hline
+			TF-03 & \textit{Pipeline} klasifikasi risiko (LIK Inference Engine) & Setelah laporan masuk, diverifikasi bahwa \textit{backend} mengirimkan data ke layanan FastAPI LIK, layanan menghasilkan inferensi berbasis LIK, hasil inferensi tersimpan pada tabel likInferences dengan tingkat risiko yang valid. \\
+			\hline
+			TF-04 & \textit{Pipeline} Risk Fusion & Setelah inferensi LIK dan \textit{snapshot} BMKG dihasilkan, diverifikasi bahwa sistem memetakan parameter cuaca BMKG ke kelas risiko, menghitung tingkat akhir dengan $\max(\textit{likLevel}, \textit{bmkgLevel})$, mencatat kesesuaian sumber, mencatat sumber aktif, dan menyimpan hasil pada tabel riskFusionResults. \\
+			\hline
+			TF-05 & Diseminasi peringatan melalui web & Ketika klasifikasi risiko mengindikasikan tingkat Waspada atau lebih tinggi, diverifikasi bahwa peringatan tersedia pada \textit{endpoint} GET /api/alerts, notifikasi terkirim melalui SSE ke \textit{browser} yang terhubung, dan \textit{push notification} terkirim melalui Web Push API. \\
+			\hline
+			TF-06 & Diseminasi peringatan melalui WhatsApp & Ketika peringatan diterbitkan, diverifikasi bahwa \textit{backend} menerbitkan pesan ke Redis Stream openclaw:outbound, OpenClaw Bridge mengonsumsi pesan, dan pesan peringatan terkirim ke nomor WhatsApp penerima. \\
+			\hline
+			TF-07 & Diseminasi peringatan melalui IoT & Ketika peringatan diterbitkan, diverifikasi bahwa \textit{backend} memublikasikan pesan ke topik MQTT yang sesuai (contoh: alert/pantai\_lampuuk) pada \textit{broker} Mosquitto dan perangkat ESP32 menerima pesan untuk memicu \textit{active buzzer} sebagai aktuator peringatan auditori. Verifikasi dilakukan dalam lingkungan jaringan lokal. \\
+			\hline
+			TF-08 & Fungsionalitas PWA & Diverifikasi bahwa aplikasi web memenuhi kriteria \textit{installable} (memiliki \textit{manifest} valid dan ikon), \textit{service worker} terdaftar dan aktif, serta aplikasi dapat diinstal pada perangkat \textit{smartphone}. \\
+			\hline
+			TF-09 & Integrasi \textit{end-to-end} aplikasi & Diverifikasi bahwa alur lengkap dari pengiriman laporan oleh nelayan, pemicu \textit{pipeline} klasifikasi risiko, fusi risiko LIK-BMKG, hingga distribusi peringatan ke saluran web, WhatsApp, dan IoT berjalan secara otomatis tanpa intervensi manual. Verifikasi saluran IoT dilakukan dalam lingkungan jaringan lokal. \\
+			\hline
+			TF-10 & Data tidak lengkap & Diverifikasi bahwa sistem menolak laporan dengan data tidak lengkap dan mengembalikan kode respons 400 disertai pesan kesalahan deskriptif. Kasus uji mencakup: \textit{body} permintaan kosong pada POST /api/report, \textit{body} tanpa atribut \texttt{lik\_codes} atau \texttt{beach\_location}, permintaan GET /api/report/submit tanpa parameter kueri, serta \texttt{lik\_codes} berupa larik kosong. \\
+			\hline
+			TF-11 & Data tidak konsisten atau tidak akurat & Diverifikasi bahwa sistem memvalidasi kebenaran data masukan dan menolak data yang tidak valid dengan kode respons 400. Kasus uji mencakup: nama pantai di luar daftar yang diizinkan (ikan), \texttt{clientReportId} yang tidak memenuhi format UUID, \texttt{createdAtClient} bernilai negatif, serta kode LIK yang tidak dikenal pada \texttt{lik\_codes}. \\
+			\hline
+			TF-12 & Sumber eksternal tidak tersedia & Diverifikasi bahwa sistem menangani kegagalan layanan eksternal secara terkendali (\textit{graceful degradation}). Pengujian dilakukan dengan menghentikan layanan ML (SHAP Model API) saat laporan mencapai ambang batas, kemudian memverifikasi bahwa sistem mengembalikan kode respons 500 tanpa mengalami \textit{crash}, tidak menyimpan data parsial pada basis data, dan pulih secara otomatis setelah layanan ML dinyalakan kembali. \\
+			\hline
+		\end{longtable}
+
+		Tabel~\ref{tab:skenario_verifikasi} menunjukkan bahwa dua belas skenario verifikasi fungsional mencakup empat aspek utama: arus masukan laporan (TF-01 dan TF-02), \textit{pipeline} klasifikasi risiko (TF-03 dan TF-04), arus keluaran diseminasi peringatan (TF-05 hingga TF-07), ketahanan terhadap data abnormal (TF-10 hingga TF-12), serta fungsionalitas PWA (TF-08) dan integrasi \textit{end-to-end} aplikasi (TF-09). Cakupan ini memastikan bahwa seluruh komponen utama sistem peringatan dini terverifikasi fungsionalitasnya sesuai spesifikasi desain, termasuk penanganan kondisi data tidak lengkap, data tidak valid, dan kegagalan layanan eksternal, dengan catatan bahwa saluran IoT diverifikasi dalam lingkungan jaringan lokal.
+
+	\subsection{Lokasi dan Lingkungan Pengujian}
+
+		Lingkungan pengujian dan lokasi studi kasus yang digunakan dalam verifikasi fungsional sistem ditetapkan dalam lingkungan terkontrol dengan ketentuan:
+
+		\begin{enumerate}[label=\arabic*.]
+		\begin{singlespace}
+		\itemsep0em
+			\item Server aplikasi berjalan pada VPS yang terhubung ke internet publik melalui domain samudraapp.id dan api.samudraapp.id,
+			\item Saluran IoT menggunakan topik MQTT pada \textit{broker} Mosquitto yang berjalan sebagai kontainer Docker, dengan perangkat ESP32 Dev Module terhubung melalui jaringan lokal untuk verifikasi fungsional aktuator peringatan auditori,
+			\item Pengujian WhatsApp dilakukan menggunakan akun OpenClaw yang terhubung ke nomor telepon pengujian,
+			\item Pengujian aplikasi web dilakukan menggunakan \textit{browser} Chrome pada \textit{smartphone} dan \textit{laptop},
+			\item Verifikasi dilakukan secara sekuensial untuk memastikan setiap skenario dapat diamati secara terpisah.
+		\end{singlespace}
+		\end{enumerate}
+
+		Lokasi studi kasus mencakup lima area pesisir:
+
+		\begin{enumerate}[label=\arabic*.]
+		\begin{singlespace}
+		\itemsep0em
+			\item Pantai Lampuuk, Aceh Besar,
+			\item Pantai Ulee Lheue, Banda Aceh,
+			\item Pantai Depok, Yogyakarta,
+			\item Pantai Samas, Bantul, Yogyakarta,
+			\item Pantai Lhoknga, Aceh Besar.
+		\end{singlespace}
+		\end{enumerate}
+
+\section{Jadwal Kegiatan}
+	Jadwal pelaksanaan kegiatan penelitian disajikan pada Tabel~\ref{jadwal}.
+
+		\begin{table}[htbp]
+		\centering
+		\caption{Jadwal Penelitian.}
+		\label{jadwal}
+		\begin{tabular}{|c|l|l|l|l|l|l|l|}
+		\hline
+		\multirow{2}{*}{No} & \multirow{2}{*}{Keterangan} & \multicolumn{6}{c|}{Bulan}                                                                                                                                 \\ \cline{3-8}
+		                    &                             & 1 & 2 & 3 & 4 & 5 & 6 \\ \hline
+		1                   & Studi literatur                                  &\cellcolor{gray} &\cellcolor{gray}&                        &                        &                        &                         \\ \hline
+		2                   & Integrasi formalisasi LIK ke \textit{pipeline} sistem      &                        &\cellcolor{gray}&\cellcolor{gray}&                        &                        &                         \\ \hline
+		3                   & Perancangan arsitektur sistem                    &                        &\cellcolor{gray}&                        &                        &                        &                         \\ \hline
+		4                   & Implementasi sistem                              &                        &                        &\cellcolor{gray}&\cellcolor{gray}&\cellcolor{gray}&                         \\ \hline
+		5                   & Verifikasi fungsional sistem                                 &                        &                        &                        &\cellcolor{gray}&\cellcolor{gray}&                         \\ \hline
+		6                   & Analisis hasil dan penulisan skripsi             &                        &                        &                        &                        &\cellcolor{gray}&\cellcolor{gray}\\ \hline
+		\end{tabular}
+		\end{table}
+
+% Baris ini digunakan untuk membantu dalam melakukan sitasi
+% Karena diapit dengan comment, maka baris ini akan diabaikan
+% oleh compiler LaTeX.
+\begin{comment}
+\bibliography{daftar-pustaka}
+\end{comment}

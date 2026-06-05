@@ -1,0 +1,18 @@
+flowchart TD
+    A["<b>Cek Ambang Batas</b><br/>&ge; 5 laporan/10 menit"] --> B["<b>LIK Inference Engine</b><br/>Klasifikasi berbasis LIK"]
+    B -->|likLevel| C["<b>Risk Fusion Engine</b><br/>LIK + BMKG"]
+    D["BMKG Snapshot<br/>thresholdBMKG(B)"] -->|bmkgLevel| C
+    C -->|finalLevel &ge; Waspada| E["<i>Alert Dispatch</i><br/>Multi-saluran"]
+    E -->|SSE/Web Push| F["<b>Dashboard Web</b><br/>PWA"]
+    E -->|Redis Stream| G["<b>WhatsApp</b><br/>OpenClaw Bridge"]
+    E -->|MQTT Publish| H["<b>ESP32</b><br/>Active buzzer"]
+
+    classDef trigger fill:#eadcf2,stroke:#8a5ea8,stroke-width:1.4px,color:#111;
+    classDef process fill:#eaf2ff,stroke:#4f7dbd,stroke-width:1.4px,color:#111;
+    classDef dispatch fill:#eadcf2,stroke:#8a5ea8,stroke-width:1.4px,color:#111;
+    classDef output fill:#e4f5df,stroke:#55a34f,stroke-width:1.4px,color:#111;
+
+    class A trigger;
+    class B,C,D process;
+    class E dispatch;
+    class F,G,H output;

@@ -1,0 +1,32 @@
+*.log
+*.aux
+*.dvi
+*.lof
+*.lot
+*.bit
+*.idx
+*.glo
+*.bbl
+*.bcf
+*.ilg
+*.toc
+*.ind
+*.out
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# Local editor/system/tooling files
+.DS_Store
+*.swp
+.rtk/
+
+# Local/reference material not intended for GitHub
+paper-downloader/
+paper downloader/
+KBBI.md
+KBBI-Lengkap.pdf
+EYD.md
+CLAUDE.md
+stop-slop/

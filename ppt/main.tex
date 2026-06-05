@@ -1,0 +1,434 @@
+\documentclass[aspectratio=169,professionalfonts]{beamer}
+
+\usetheme{UGM} 
+\usefonttheme{professionalfonts}
+\usepackage[type1, sfdefault]{atkinson}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\graphicspath{{gambar/}{assets/}}
+
+\title{Integrasi Layanan Peringatan Bencana\\Berbasis Pengetahuan Lokal\\bagi Nelayan Desa Pesisir}
+\subtitle{Pendadaran Skripsi | Program Studi Teknologi Informasi}
+\author{Dhimas Nurhanindya Putra | NIM 22/505433/TK/55309}
+\date{2026}
+
+\begin{document}
+
+% ===================== TITLE =====================
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+% ===================== DAFTAR ISI =====================
+\begin{frame}
+    \frametitle{Daftar Isi}
+    \small
+    \tableofcontents
+\end{frame}
+
+% ======================================================================
+%  BAB I - PENDAHULUAN
+% ======================================================================
+\section{Pendahuluan}
+
+\begin{frame}
+    \frametitle{Latar Belakang (1/2)}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{itemize}
+                \item Indonesia: tingkat kerawanan bencana tertinggi --- 5.400 kejadian pada 2023 (BNPB)
+                \item Nelayan pesisir terpapar risiko langsung; waktu tiba tsunami di Aceh hanya 8--25 menit
+                \item Prakiraan BMKG bersifat \textit{regional} dan interval tertentu --- tidak selalu mencerminkan kondisi aktual
+                \item Pengetahuan lokal (LIK) bersifat \textit{real-time} dan diadopsi universal (100\%), namun masih lisan dan terpisah dari sistem formal
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \includegraphics[width=0.78\textwidth]{gambar/rantaikomponensistemperingatandiniundrr.png}
+            \centerline{\footnotesize Rantai komponen EWS (UNDRR)}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Latar Belakang (2/2)}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{itemize}
+                \item Sistem peringatan dini terfragmentasi: LIK, BMKG, WhatsApp, Web, IoT berjalan \textbf{terpisah}
+                \item Hanya 68,65\% penduduk punya telepon seluler, 72,78\% akses internet (BPS 2024)
+                \item UNDRR: sistem harus \textit{end-to-end} dan berpusat pada masyarakat
+                \item WhatsApp melekat di keseharian masyarakat --- cocok sebagai saluran dua arah
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \includegraphics[width=0.78\textwidth]{gambar/komponen_sistemperingatandini.png}
+            \centerline{\footnotesize Komponen sistem peringatan dini}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Rumusan Masalah \& Tujuan}
+    \small
+    \begin{block}{Rumusan Masalah}
+        \begin{enumerate}
+            \item LIK, BMKG, dan diseminasi multisaluran belum terhubung dalam satu \textit{pipeline} terotomatisasi
+            \item Formalisasi LIK dari Fajrillah (2026) belum diintegrasikan ke klasifikasi risiko otomatis (LIK Inference Engine + fusi BMKG)
+            \item Pipeline terintegrasi belum diverifikasi fungsionalitasnya
+        \end{enumerate}
+    \end{block}
+    \begin{exampleblock}{Tujuan Penelitian}
+        \begin{enumerate}
+            \item Merancang arsitektur EWS terintegrasi dalam satu \textit{pipeline}
+            \item Mengintegrasikan LIK ke klasifikasi risiko via LIK Inference Engine dan Risk Fusion Engine
+            \item Melakukan verifikasi fungsional \textit{end-to-end}
+        \end{enumerate}
+    \end{exampleblock}
+\end{frame}
+
+% ======================================================================
+%  BAB II - TINJAUAN PUSTAKA
+% ======================================================================
+\section{Tinjauan Pustaka}
+
+\begin{frame}
+    \frametitle{Sistem Peringatan Dini \& Formalisasi LIK}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Sistem Peringatan Dini (EWS)}
+                \begin{itemize}
+                    \item 4 komponen UNDRR: pengetahuan risiko, pemantauan, diseminasi, kapabilitas respons
+                    \item Harus \textit{people-centred} dan \textit{end-to-end}
+                    \item Sendai Framework: perluasan akses EWS multibahaya sebagai target prioritas
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Formalisasi Pengetahuan Lokal}
+                \begin{itemize}
+                    \item LIK = pemahaman komunitas dari pengalaman berulang
+                    \item Skema 5 komponen: Atribut, Objek, Nilai, Efek, Antisipasi Aksi
+                    \item Adopsi LIK 100\% vs EWS berbasis ICT 70,8\%
+                    \item \textit{Trust gap} dan \textit{design-reality gap}
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3em}
+    \centering
+    \includegraphics[width=0.42\textwidth]{gambar/proses_formalisasi_localknowledge.png}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Fusi Informasi \& Posisi Penelitian}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{itemize}
+                \item Fusi LIK + BMKG meningkatkan kualitas peringatan (Hermans 2022, Takenouchi 2020)
+                \item Pendekatan: logika \textbf{OR} --- peringatan terlewat lebih berbahaya daripada peringatan palsu
+                \item Dempster-Shafer, Fuzzy, Bayesian terlalu kompleks untuk konteks pesisir
+            \end{itemize}
+            \vspace{0.3em}
+            \begin{alertblock}{Kebaruan Penelitian}
+                Integrasi 3 saluran (WhatsApp, Web, IoT) + LIK + BMKG + fusi berbasis aturan dalam satu \textit{pipeline} --- belum ditemukan dalam literatur
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \includegraphics[width=0.78\textwidth]{gambar/topology_pubsubmqtt.png}
+            \centerline{\footnotesize Topologi pub/sub MQTT}
+        \end{column>
+    \end{columns}
+\end{frame}
+
+% ======================================================================
+%  BAB III - METODOLOGI
+% ======================================================================
+\section{Metodologi Penelitian}
+
+\begin{frame}
+    \frametitle{Arsitektur Sistem}
+    \small
+    \begin{center}
+        \includegraphics[width=0.5\textwidth]{gambar/diagram_arsitektur_sistem.png}
+    \end{center}
+    \vspace{0.2em}
+    \begin{itemize}
+        \item Arsitektur \textit{microservice} berbasis Docker Compose --- 4 lapisan: Pengguna, Eksternal, Aplikasi, Data
+        \item 6 kontainer: Redis, LIK Engine (FastAPI), Backend (Hono+Bun), Frontend (Next.js), OpenClaw Bridge, Mosquitto MQTT
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{LIK Inference Engine \& Risk Fusion Engine}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=0.5\textwidth]{gambar/diagramLIKInference.png}
+            \vspace{0.2em}
+            \begin{itemize}
+                \item Pencocokan kode LIK dengan katalog terformalisasi
+                \item Filter \textit{trusted signs} + evaluasi relasi AND/OR
+                \item Profil komunitas pantai (Actionable / Low Actionable)
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=0.6\textwidth]{gambar/flowriskfusion.png}
+            \vspace{0.2em}
+            \begin{itemize}
+                \item Fusi 2 sumber: LIK + BMKG
+                \item Logika OR: $\textit{finalLevel} = \max(\textit{likLevel},\ \textit{bmkgLevel})$
+                \item Pencatatan \textit{agreement} \& sumber aktif untuk audit
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Alur Data Masukan \& Keluaran}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=0.8\textwidth]{gambar/data_aurus_masukan.png}
+            \centerline{\footnotesize Arus masukan: pelaporan $\to$ pipeline}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=0.3\textwidth]{gambar/pipeline_peringatan.png}
+            \centerline{\footnotesize Pipeline lengkap: laporan $\to$ diseminasi}
+        \end{column}
+    \end{columns}
+    \vspace{0.4em}
+    \begin{itemize}
+        \item Masukan: Web (formulir) \& WhatsApp (\texttt{!lapor})
+        \item Keluaran: Web (SSE + Push) | WhatsApp (Redis $\to$ OpenClaw) | IoT (MQTT $\to$ ESP32)
+        \item Pipeline berjalan otomatis tanpa intervensi manual
+    \end{itemize}
+\end{frame}
+
+% ======================================================================
+%  BAB IV - HASIL DAN PEMBAHASAN
+% ======================================================================
+\section{Hasil dan Pembahasan}
+
+\begin{frame}
+    \frametitle{Implementasi Arsitektur Sistem}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{table}
+                \centering
+                \footnotesize
+                \begin{tabular}{|l|l|}
+                    \hline
+                    \textbf{Kontainer} & \textbf{Teknologi} \\
+                    \hline
+                    redis        & Redis 7-alpine \\
+                    \hline
+                    lik-engine   & FastAPI + Python \\
+                    \hline
+                    backend      & Hono 4 + Bun 1 \\
+                    \hline
+                    frontend     & Next.js 16 \\
+                    \hline
+                    openclaw-bridge & Node.js \\
+                    \hline
+                    mosquitto    & Eclipse Mosquitto 2 \\
+                    \hline
+                \end{tabular}
+            \end{table}
+            \begin{itemize}
+                \item Traefik: reverse proxy (HTTPS)
+                \item samudraapp.id $\to$ frontend
+                \item api.samudraapp.id $\to$ backend
+                \item Restart policy: \texttt{unless-stopped}
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \includegraphics[width=0.78\textwidth]{"gambar/alur pemrosesan pesan whatsapp masuk.png"}
+            \centerline{\footnotesize Alur pemrosesan pesan WhatsApp}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Implementasi Pipeline Klasifikasi Risiko}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.50\textwidth}
+            \begin{block}{Formalisasi LIK dalam Sistem}
+                \begin{itemize}
+                    \item 10 tanda LIK terintegrasi (WN-1 s.d. WN-13)
+                    \item 4 kategori: Awan, Laut, Hewan, Atmosfer
+                    \item Tripel: Atribut--Objek--Nilai
+                    \item Relasi AND/OR (misal WN-6a AND WN-6b)
+                \end{itemize}
+            \end{block}
+            \begin{block}{Klasifikasi BMKG}
+                \begin{itemize}
+                    \item 4 parameter: curah hujan, kecepatan angin, kelembapan, tutupan awan
+                    \item 4 level: Normal $\to$ Waspada $\to$ Siaga $\to$ Ekstrem
+                    \item $\textit{bmkgLevel} = \max(\text{threshold per parameter})$
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Risk Fusion Engine}
+                Logika OR-2-sumber:
+                \vspace{0.3em}
+                \begin{table}
+                    \centering
+                    \footnotesize
+                    \begin{tabular}{|c|c|l|}
+                        \hline
+                        \textbf{LIK} & \textbf{BMKG} & \textbf{Keputusan} \\
+                        \hline
+                        Risiko & Risiko & Konfirmasi (2/2) \\
+                        \hline
+                        Risiko & Aman   & Konfirmasi (1/2) \\
+                        \hline
+                        Aman   & Risiko & Konfirmasi (1/2) \\
+                        \hline
+                        Aman   & Aman   & Tolak (0/2) \\
+                        \hline
+                    \end{tabular}
+                \end{table}
+            \end{block}
+            \centering
+            \includegraphics[width=0.78\textwidth]{gambar/data_aurus_keluaran.png}
+            \centerline{\footnotesize Arus keluaran distribusi peringatan}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Diseminasi Peringatan Multisaluran}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Aplikasi Web (PWA)}
+                \begin{itemize}
+                    \item SSE (\textit{real-time})
+                    \item Web Push API
+                    \item REST Polling
+                    \item Installable tanpa toko aplikasi
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{WhatsApp}
+                \begin{itemize}
+                    \item 2 arah: \texttt{!lapor} \& \texttt{!peringatan}
+                    \item Redis Stream $\to$ OpenClaw Bridge $\to$ Gateway
+                    \item Asynchronous, non-blocking
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{IoT (Rancangan)}
+                \begin{itemize}
+                    \item ESP32 + active buzzer
+                    \item MQTT pub/sub (QoS 1)
+                    \item Topik per pantai
+                    \item Prototipe toa masjid
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.5em}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Hasil Verifikasi Fungsional}
+    \small
+    \begin{table}
+        \centering
+        \footnotesize
+        \begin{tabular}{|c|l|c|}
+            \hline
+            \textbf{Kode} & \textbf{Aspek} & \textbf{Status} \\
+            \hline
+            TF-01 & Penerimaan laporan melalui Web & \textcolor{green!60!black}{\textbf{Berhasil}} \\
+            \hline
+            TF-02 & Penerimaan laporan melalui WhatsApp & \textcolor{green!60!black}{\textbf{Berhasil}} \\
+            \hline
+            TF-03 & Pipeline LIK Inference & \textcolor{green!60!black}{\textbf{Berhasil}} \\
+            \hline
+            TF-04 & Pipeline Risk Fusion & \textcolor{green!60!black}{\textbf{Berhasil}} \\
+            \hline
+            TF-05 & Diseminasi melalui Web & \textcolor{green!60!black}{\textbf{Berhasil}} \\
+            \hline
+            TF-06 & Diseminasi melalui WhatsApp & \textcolor{green!60!black}{\textbf{Berhasil}} \\
+            \hline
+            TF-07 & Diseminasi melalui IoT & \textcolor{orange}{\textbf{Belum Diuji}} \\
+            \hline
+            TF-08 & Fungsionalitas PWA & \textcolor{green!60!black}{\textbf{Berhasil}} \\
+            \hline
+            TF-09 & Integrasi End-to-End & \textcolor{green!60!black}{\textbf{Berhasil}} \\
+            \hline
+        \end{tabular}
+    \end{table}
+    \vspace{0.3em}
+    \begin{itemize}
+        \item \textbf{8 dari 9 skenario Berhasil} --- pipeline berjalan otomatis tanpa intervensi manual
+        \item TF-07 Belum Diuji: firmware ESP32 masih dalam pengembangan
+    \end{itemize>
+\end{frame>
+
+% ======================================================================
+%  BAB V - KESIMPULAN & SARAN
+% ======================================================================
+\section{Kesimpulan dan Saran}
+
+\begin{frame}
+    \frametitle{Kesimpulan}
+    \small
+    \begin{enumerate}
+        \item \textbf{Arsitektur terintegrasi berhasil dirancang dan diimplementasi} --- 4 lapisan, 6 kontainer Docker, menghubungkan pelaporan crowdsourced berbasis LIK, data BMKG, klasifikasi risiko otomatis, dan diseminasi multisaluran
+        \item \textbf{LIK berhasil diintegrasikan ke pipeline klasifikasi risiko} --- melalui pemetaan kode terstruktur, aturan AND/OR, LIK Inference Engine berbasis komunitas pantai, dan Risk Fusion Engine dengan logika OR-2-sumber
+        \item \textbf{Pipeline terverifikasi secara fungsional} --- 8/9 skenario Berhasil; alur end-to-end berjalan otomatis tanpa intervensi manual; saluran IoT masih memerlukan penyelesaian firmware
+        \item \textbf{WhatsApp dua arah berhasil diimplementasikan} --- nelayan dapat melapor dan menerima peringatan melalui satu platform yang lazim digunakan
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Saran}
+    \small
+    \begin{enumerate}
+        \item Penyelesaian firmware ESP32 agar saluran IoT dapat diverifikasi end-to-end
+        \item Pengukuran latensi kuantitatif pada setiap saluran komunikasi
+        \item Evaluasi kualitas fusi secara kuantitatif (konsistensi LIK--BMKG)
+        \item Uji kebergunaan dengan nelayan sebagai pengguna akhir
+        \item Perluasan katalog LIK dengan studi lapangan lanjutan
+        \item Pengujian beban nyata untuk identifikasi bottleneck
+        \item Penerapan TAM/SUS untuk evaluasi penerimaan teknologi
+        \item Integrasi dengan kerangka EWS nasional (Peraturan BNPB No. 2/2024)
+    \end{enumerate}
+\end{frame}
+
+% ===================== PENUTUP =====================
+\ugmcenteredlogoslide
+\begin{frame}
+    \frametitle{Terima Kasih}
+    \centering
+    \vspace{2em}
+    {\Large\textbf{Terima Kasih}}\\[1em]
+    {\normalsize Dhimas Nurhanindya Putra}\\[0.3em]
+    {\small\textcolor{ugmText}{22/505433/TK/55309}}\\[1em]
+    {\small Pembimbing:}\\
+    {\small Prof. Ir. Lukito Edi Nugroho, M.Sc., Ph.D.}\\
+    {\small Ir. Azkario Rizky Pratama, S.T., M.Eng., Ph.D.}
+\end{frame}
+
+\ugmnormalslide
+
+\end{document}

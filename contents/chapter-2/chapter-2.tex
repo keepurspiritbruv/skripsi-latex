@@ -1,0 +1,399 @@
+﻿%!TEX root = ./template-skripsi.tex
+%-------------------------------------------------------------------------------
+%                               BAB II
+%               TINJAUAN PUSTAKA DAN LANDASAN TEORI
+%-------------------------------------------------------------------------------
+
+\chapter{TINJAUAN PUSTAKA DAN LANDASAN TEORI}
+
+%==============================================================================
+\section{Tinjauan Pustaka}
+%==============================================================================
+
+Penelitianedxw ini berfokus pada pengembangan sistem peringatan dini terintegrasi yang menghubungkan pengetahuan lokal nelayan, data prakiraan BMKG, dan diseminasi multisaluran dalam satu \textit{pipeline} operasional. Indonesia sebagai negara dengan tingkat kerawanan bencana tinggi memerlukan sistem peringatan dini yang tidak hanya cepat dalam penyampaian informasi, tetapi juga mampu menjangkau kelompok yang paling terpapar risiko, terutama nelayan di wilayah pesisir \cite{Subakti2007,Armono2021}. Praktik peringatan dini berbasis komunitas yang telah ada, seperti penggunaan tanda alam, kentongan, sirene, dan pengeras suara, menunjukkan bahwa sistem formal perlu berinteraksi dengan mekanisme lokal yang dipercaya masyarakat \cite{Utariningsih2023,Riama2021}.
+
+Rangkaian penelitian sistem peringatan dini menunjukkan pergeseran dari pendekatan yang bertumpu pada infrastruktur tunggal menuju sistem yang lebih terintegrasi, berpusat pada masyarakat, dan memperhatikan mata rantai terakhir komunikasi risiko \cite{UNDRR2015sendai,IFRC2012,Krishna2024}. Dalam konteks masyarakat pesisir, integrasi tersebut tidak cukup hanya menghubungkan layanan teknis, tetapi juga perlu menjembatani pengetahuan lokal yang bersifat observasional dengan informasi resmi dari lembaga meteorologi. Penelitian~\cite{Hermans2022} menegaskan bahwa integrasi pengetahuan lokal dan pengetahuan ilmiah dapat meningkatkan ketepatan dan kepatuhan masyarakat terhadap peringatan, sementara penelitian~\cite{Rokhideh2026} menekankan perlunya memobilisasi sistem peringatan informal berbasis komunitas ke dalam kerangka peringatan formal.
+
+Formalisasi \textit{Local Indigenous Knowledge} (LIK) menjadi aspek penting dalam penelitian ini. Penelitian~\cite{Fajrillah2026} telah mengembangkan kerangka integrasi sosio-teknis untuk LIK nelayan melalui tiga tahap, yaitu akuisisi, validasi, dan integrasi. Hasil empiris mereka menunjukkan bahwa adopsi LIK pada komunitas nelayan bersifat universal (100\%), sedangkan adopsi EWS berbasis ICT di Aceh hanya mencapai 70,8\% dengan \textit{perceived benefit} sebesar 60,4\%. Temuan ini menunjukkan adanya \textit{trust gap} antara sistem berbasis komunitas dan sistem berbasis teknologi, sekaligus \textit{design-reality gap} dalam konteks ICT4D karena sistem digital belum sepenuhnya selaras dengan praktik dan kepercayaan lokal. Namun, penelitian~\cite{Fajrillah2026} juga menyatakan bahwa implementasi teknis tahap integrasi (\textit{Stage 3}) masih menjadi agenda riset mendatang.
+
+Integrasi saluran komunikasi menjadi isu lain yang penting. WhatsApp telah digunakan secara luas oleh masyarakat Indonesia dan dapat berfungsi sebagai saluran masukan untuk pelaporan serta saluran keluaran untuk peringatan \cite{APJII2024,ZurichMalawi2023,Palen2016}. Mekanisme \textit{crowdsourcing} melalui WhatsApp dan aplikasi web memungkinkan laporan kondisi lapangan dari warga diproses sebagai sinyal risiko komunitas \cite{Kaviani2023}. Pada sisi diseminasi, perangkat IoT berbasis ESP32 Dev Module dan \textit{active buzzer} dapat menjadi \textit{last-mile channel} auditori bagi warga yang tidak memiliki perangkat digital atau koneksi internet aktif \cite{Shah2023,Koc2023}. \textit{Active buzzer} merepresentasikan mekanisme peringatan berbasis toa masjid atau pengeras suara komunitas pada penerapan lapangan. Dengan demikian, kombinasi LIK, data BMKG, WhatsApp, aplikasi web, dan IoT membentuk landasan bagi arsitektur sistem peringatan dini yang lebih inklusif dan terhubung.
+
+Berdasarkan alur tersebut, tinjauan pustaka pada bab ini disusun secara sistematis dari konsep sistem peringatan dini, formalisasi pengetahuan lokal nelayan, fusi informasi multisumber, pemanfaatan WhatsApp, \textit{crowdsourcing} informasi bencana, peran IoT, hingga posisi penelitian. Landasan teori kemudian menjelaskan konsep teknis yang digunakan dalam pengembangan sistem, meliputi EWS, LIK, LIK Inference Engine, Risk Fusion Engine, WhatsApp Gateway berbasis OpenClaw, IoT berbasis MQTT, arsitektur REST API, Hono dan Next.js, Drizzle ORM dan SQLite, BMKG Open Data API, Redis, Docker, dan latensi jaringan.
+
+\subsection{Sistem Peringatan Dini Bencana}
+
+Konsep dan perkembangan sistem peringatan dini bencana menunjukkan evolusi dari pendekatan berbasis bahaya menuju pendekatan berpusat pada masyarakat.
+
+Sistem peringatan dini (SPD) didefinisikan sebagai sistem terintegrasi yang mencakup pemantauan bahaya, prakiraan, penilaian risiko, komunikasi, dan kesiapsiagaan masyarakat untuk memungkinkan tindakan yang tepat waktu sebelum kejadian berbahaya terjadi \cite{Krishna2024}. Penelitian~\cite{Kelman2014} menekankan bahwa SPD merupakan proses sosial yang di dalamnya terdapat komponen teknis tertanam dalam konteks sosialnya, bukan sekadar perangkat teknis yang mendeteksi bencana dan mengirimkan parameter bahaya kepada pihak berwenang.
+
+Penelitian~\cite{rajendran2021} mengembangkan kerangka SPD terintegrasi berbasis web yang mencakup penilaian risiko, pemantauan indikator spasial, peningkatan kesadaran pemangku kepentingan, dan penyediaan strategi manajemen. Penelitian~\cite{xuan2007} menekankan pentingnya sistem pemantauan dan manajemen peringatan dini yang terintegrasi, mencakup komponen deteksi, pengolahan data, dan diseminasi dalam satu platform. \textit{Sendai Framework for Disaster Risk Reduction} 2015--2030 menempatkan perluasan akses terhadap SPD multibahaya sebagai salah satu target prioritas global \cite{UNDRR2015sendai}, sementara penelitian~\cite{Thomson2019} menunjukkan bagaimana kerangka Sendai dapat diterapkan pada sistem peringatan dini berbasis teknologi.
+
+Di tingkat regulasi nasional, BNPB telah menerbitkan Peraturan BNPB Nomor 2 Tahun 2024 tentang Sistem Peringatan Dini Bencana yang mengamanatkan integrasi seluruh komponen SPD ke dalam sistem nasional \cite{BNPB2024Peraturan}. Peraturan ini sejalan dengan definisi UNDRR yang mengelompokkan rantai SPD ke dalam empat komponen, yaitu pengetahuan risiko, pemantauan dan prakiraan, diseminasi peringatan, serta kapabilitas respons masyarakat \cite{UNDRR2017terminology}. Perkembangan terkini menunjukkan bahwa keberhasilan SPD tidak cukup ditentukan oleh ketersediaan informasi resmi, tetapi juga oleh kemampuan sistem menjangkau masyarakat, membangun kepercayaan, dan memicu tindakan yang tepat waktu \cite{Anshuka2026,Yadav2026}.
+
+Penelitian~\cite{Rokhideh2026} mengidentifikasi tiga kesenjangan utama dalam implementasi EWS multibahaya, yaitu kebutuhan akan pemahaman bersama mengenai indikator dan terminologi, kebutuhan memobilisasi EWS informal yang belum diakui secara resmi, serta kebutuhan mendorong kolaborasi inklusif yang mengintegrasikan pendekatan atas-bawah dan bawah-atas. Penelitian~\cite{Jaime2026} juga menyoroti bahwa kesenjangan komunikasi, kapasitas lokal, pendanaan, dan kemauan politik dapat menghambat peringatan agar tidak memicu tindakan yang tepat waktu. Temuan-temuan tersebut menegaskan relevansi penelitian ini yang mengembangkan arsitektur terintegrasi untuk menjembatani informasi resmi, pengetahuan lokal, dan saluran komunikasi komunitas.
+
+\subsection{Formalisasi Pengetahuan Lokal Nelayan}
+
+Formalisasi pengetahuan lokal nelayan menjadi fondasi integrasi LIK ke dalam sistem peringatan dini formal.
+
+Pengetahuan lokal adalah pemahaman yang dibangun komunitas melalui pengalaman berulang dalam berinteraksi dengan lingkungan alam \cite{Berkes2012}. Dalam konteks meteorologi pesisir, pengetahuan ini mencakup kemampuan membaca pola awan, arah angin, perilaku hewan laut, perubahan ombak, dan tanda alam lain sebagai indikator perubahan cuaca \cite{Speranza2010}. Penelitian~\cite{Hermans2022} menegaskan bahwa pengetahuan lokal memiliki nilai operasional karena bersifat kontekstual, mudah dipahami masyarakat, dan dapat melengkapi informasi ilmiah yang bersifat regional.
+
+Penelitian~\cite{Fajrillah2026} mengembangkan kerangka integrasi sosio-teknis untuk LIK nelayan melalui tiga tahap utama. Tahap pertama adalah akuisisi, yaitu pengumpulan tanda alam dan interpretasinya dari nelayan berpengalaman melalui wawancara semi-terstruktur. Tahap kedua adalah validasi, yaitu penilaian kepercayaan dan relevansi tanda LIK melalui parameter yang menggambarkan penggunaan komunitas dan pengalaman terhadap bahaya. Tahap ketiga adalah integrasi, yaitu penerjemahan LIK yang telah diformalisasi ke dalam sistem peringatan dini agar dapat digunakan sebagai bagian dari proses pengambilan keputusan. Penelitian ini berfokus pada implementasi teknis tahap ketiga tersebut.
+
+Formalisasi LIK dalam kerangka penelitian~\cite{Fajrillah2026} menggunakan metadata skema lima komponen, yaitu Atribut, Objek, Nilai, Efek, dan Antisipasi Aksi. Atribut merepresentasikan domain pengamatan seperti awan, angin, laut, atau hewan. Objek mengacu pada entitas spesifik yang diamati, misalnya pola awan atau perilaku burung. Nilai menjelaskan kondisi yang teramati, seperti awan turun, ombak meningkat, atau arah angin berubah mendadak. Efek menggambarkan implikasi risiko yang dipercaya oleh komunitas, sedangkan Antisipasi Aksi memuat respons yang lazim dilakukan nelayan, seperti menunda melaut, meningkatkan kewaspadaan, atau mengamankan alat tangkap. Skema ini memungkinkan pengetahuan yang semula lisan diterjemahkan menjadi representasi terstruktur tanpa menghilangkan konteks sosialnya.
+
+Validasi kepercayaan LIK dalam penelitian~\cite{Fajrillah2026} menggunakan tujuh parameter, yaitu \textit{Utilisation}, \textit{Continuity}, \textit{Duration}, \textit{Frequency}, \textit{Accuracy}, \textit{Response}, dan \textit{Combination}. \textit{Utilisation} menunjukkan sejauh mana tanda digunakan oleh nelayan. \textit{Continuity} menggambarkan keberlanjutan penggunaan lintas waktu. \textit{Duration} menunjukkan lamanya tanda tersebut dikenal dalam praktik komunitas. \textit{Frequency} mengukur seberapa sering tanda muncul dan digunakan. \textit{Accuracy} merepresentasikan persepsi ketepatan tanda berdasarkan pengalaman. \textit{Response} menunjukkan tindakan yang biasanya dilakukan setelah tanda teramati. \textit{Combination} menggambarkan apakah tanda digunakan sendiri atau bersama tanda lain. Ketujuh parameter ini memperlihatkan bahwa kepercayaan terhadap LIK tidak hanya ditentukan oleh kebenaran teknis, tetapi juga oleh praktik sosial dan pengalaman kolektif nelayan.
+
+Secara empiris, penelitian~\cite{Fajrillah2026} menemukan bahwa adopsi LIK pada komunitas nelayan mencapai 100\%, sedangkan adopsi EWS berbasis ICT di Aceh hanya mencapai 70,8\% dengan \textit{perceived benefit} sebesar 60,4\%. Temuan ini menunjukkan adanya \textit{trust gap}, yaitu kesenjangan kepercayaan antara sistem yang tumbuh dari pengalaman komunitas dan sistem digital formal. Dalam perspektif ICT4D, kondisi ini juga mencerminkan \textit{design-reality gap}, yakni ketidaksesuaian antara desain teknologi dengan realitas sosial pengguna. Oleh karena itu, integrasi LIK ke dalam sistem formal tidak dapat dilakukan hanya dengan menambahkan fitur teknis, tetapi perlu mempertahankan struktur makna, kepercayaan, dan tindakan komunitas yang melekat pada LIK.
+
+Penelitian~\cite{Rokhideh2026} menegaskan bahwa pendekatan EWS yang mengintegrasikan pengetahuan vernakular, lokal, dan indigenous lebih efektif dibandingkan pendekatan yang menempatkan masyarakat hanya sebagai penerima pasif informasi. Dengan demikian, formalisasi LIK bukan sekadar proses pengubahan narasi lisan menjadi data, melainkan proses menjembatani sistem berbasis komunitas dengan sistem berbasis otoritas. Penelitian ini memanfaatkan formalisasi LIK dari penelitian~\cite{Fajrillah2026} sebagai dasar rancangan LIK Inference Engine dan fusi informasi LIK--BMKG.
+
+\subsection{Fusi Informasi Multisumber dalam Sistem Peringatan Dini}
+
+Fusi informasi multisumber menjadi mekanisme penggabungan sinyal risiko dari pengetahuan lokal dan informasi resmi.
+
+Fusi informasi dalam sistem peringatan dini dapat dipahami sebagai proses menggabungkan beberapa sumber informasi untuk menghasilkan keputusan risiko yang lebih dapat ditindaklanjuti. Dalam konteks penelitian ini, sumber informasi yang difusikan adalah laporan berbasis LIK dari nelayan dan data prakiraan BMKG. Penelitian~\cite{Hermans2022} menekankan bahwa integrasi pengetahuan lokal dan pengetahuan ilmiah dapat meningkatkan kualitas peringatan karena masing-masing sumber memiliki kelebihan yang berbeda. Pengetahuan lokal memberikan observasi kontekstual dan dekat dengan kondisi lapangan, sedangkan informasi resmi menyediakan rujukan meteorologis yang bersifat institusional.
+
+Penelitian~\cite{Takenouchi2020} menunjukkan bahwa integrasi sinergis antara informasi meteorologi resmi dan informasi komunitas lokal dapat meningkatkan kualitas keputusan evakuasi. Temuan ini menunjukkan pentingnya pendekatan multisumber, terutama pada wilayah pesisir yang memiliki waktu respons pendek dan variasi kondisi lokal tinggi. Prinsip ini juga sejalan dengan kerangka UNDRR yang menekankan bahwa EWS efektif harus bersifat \textit{end-to-end}, berpusat pada masyarakat, dan mampu menghubungkan pemantauan risiko dengan diseminasi peringatan serta kapabilitas respons \cite{UNDRR2015sendai}.
+
+Dalam desain fusi informasi, terdapat beberapa pendekatan yang dapat digunakan untuk menggabungkan sinyal dari sumber yang berbeda. Pendekatan paling sederhana adalah fusi berbasis aturan dengan logika Boolean. Logika AND mengharuskan lebih dari satu sumber menyatakan risiko sebelum peringatan diterbitkan. Pendekatan ini dapat mengurangi peringatan palsu, tetapi berisiko menunda peringatan ketika salah satu sumber belum tersedia atau belum menangkap kondisi lokal. Sebaliknya, logika OR memungkinkan peringatan diterbitkan ketika salah satu sumber yang dipercaya menunjukkan indikasi risiko. Pendekatan ini lebih sensitif terhadap bahaya yang berkembang cepat, namun memerlukan pencatatan sumber sinyal agar transparansi keputusan tetap terjaga.
+
+Selain pendekatan berbasis aturan, terdapat pendekatan fusi lain yang telah diterapkan pada berbagai domain peringatan dini. Teori bukti Dempster-Shafer (\textit{Dempster-Shafer Evidence Theory}) memodelkan ketidakpastian melalui fungsi \textit{Basic Probability Assignment} (BPA) dan menggabungkan bukti dari beberapa sumber secara matematis \cite{yan2021}. Pendekatan ini tidak memerlukan probabilitas prior sehingga fleksibel untuk domain dengan data historis terbatas. Namun, teori Dempster-Shafer menghadapi masalah \textit{paradoks satu suara negatif} (\textit{one vote negative}) ketika bukti dari sumber-sumber saling bertentangan, yaitu satu sumber yang menolak dapat membatalkan keseluruhan hasil fusi \cite{yan2021,xi2025}. Dalam konteks fusi LIK dan BMKG, ketika kedua sumber menghasilkan sinyal yang bertentangan, teori Dempster-Shafer berisiko menghasilkan keputusan yang kontraintuitif. Penelitian~\cite{xi2025} mengusulkan metode pembobotan multidimensi untuk mengatasi konflik bukti, tetapi pendekatan tersebut memerlukan komputasi bobot dan kalibrasi yang kompleks.
+
+Logika fuzzy merupakan pendekatan fusi lain yang mampu menangani ketidakjelasan (\textit{vagueness}) melalui fungsi keanggotaan dan aturan linguistik \cite{daniello2023}. Tinjauan sistematis oleh penelitian~\cite{daniello2023} terhadap 139 artikel menunjukkan bahwa logika fuzzy banyak digunakan dalam sistem kesadaran situasional karena kemampuannya menghasilkan model yang dapat dipahami manusia. Namun, logika fuzzy memerlukan perancangan fungsi keanggotaan dan basis aturan yang subjektif, serta kesulitan menangani bukti yang saling bertentangan \cite{daniello2023}. Penelitian~\cite{tsao2026} mendemonstrasikan kerangka hibrida yang menggabungkan \textit{Random Forest} dengan inferensi fuzzy Sugeno untuk prediksi risiko, yang menunjukkan bahwa mekanisme pemungutan suara (\textit{voting}) dalam \textit{ensemble} dapat dikombinasikan dengan penalaran fuzzy untuk meningkatkan ketepatan keputusan. Meskipun demikian, kerangka semacam itu jauh lebih kompleks daripada yang diperlukan untuk sistem peringatan dini pesisir yang menuntut kecepatan dan kesederhanaan operasional.
+
+Jaringan Bayesian memungkinkan penalaran probabilistik dengan memodelkan dependensi kondisional antar variabel, tetapi memerlukan probabilitas prior dan data pelatihan yang memadai \cite{ikegwu2026}. Dalam konteks fusi LIK--BMKG, data probabilitas bersama historis antara sinyal LIK dan data BMKG belum tersedia sehingga penentuan prior bersifat subjektif. Penelitian~\cite{ikegwu2026} menegaskan bahwa sistem berbasis aturan lebih transparan dan dapat ditafsirkan dibandingkan pendekatan probabilistik, yang kritikal untuk membangun kepercayaan komunitas terhadap sistem peringatan. Lebih lanjut, penelitian~\cite{guliyeva2026} menunjukkan bahwa kesenjangan antara fusi berskala penelitian yang kompleks dan fusi operasional yang sederhana merupakan tantangan utama dalam penerapan EWS, sehingga pendekatan yang sederhana dan dapat ditindaklanjuti lebih sesuai untuk penyebaran di lapangan.
+
+Penelitian~\cite{kang2024} mendemonstrasikan fusi bukti tingkat keputusan menggunakan teori Dempster-Shafer untuk peringatan dini kerusakan jaringan listrik dan menunjukkan bahwa akurasi prediksi meningkat dibandingkan pendekatan sensor tunggal. Namun, kompleksitas komputasi dan kebutuhan data pelatihan menjadikan pendekatan ini kurang sesuai untuk konteks pesisir dengan dua sumber informasi yang heterogen. Penelitian~\cite{li2025a} menunjukkan bahwa kombinasi komponen berbasis aturan dengan model berbasis data dapat mencapai keseimbangan antara kecepatan dan akurasi untuk peringatan dini; logika berbasis aturan memberikan respons cepat, sementara model \textit{data-driven} meningkatkan ketepatan secara bertahap.
+
+Penelitian ini menggunakan pendekatan fusi berbasis aturan dengan logika OR melalui Risk Fusion Engine. Pemilihan logika OR didasarkan pada asimetri biaya antara peringatan terlewat dan peringatan palsu: dalam konteks keselamatan jiwa nelayan pesisir, peringatan terlewat jauh lebih berbahaya daripada peringatan palsu. Sebagaimana diperlihatkan oleh penelitian~\cite{yan2021}, teori Dempster-Shafer berisiko menghasilkan paradoks \textit{one vote negative} yang bertentangan dengan prinsip kehati-hatian dalam EWS. Mekanisme fusi dalam penelitian ini tidak bertujuan menggantikan informasi resmi BMKG, melainkan menghubungkan sinyal LIK dan data BMKG dalam satu alur operasional. Ketika laporan LIK yang telah terformalisasi menunjukkan indikasi risiko atau data BMKG menunjukkan kondisi berbahaya, sistem dapat menghasilkan status risiko dan meneruskan peringatan ke saluran yang sesuai. Setiap keputusan tetap mencatat sumber sinyal yang memicu peringatan sehingga transparansi dan auditabilitas keputusan dapat dipertahankan. Pendekatan ini mendukung prinsip \textit{multi-source verification} dalam EWS, yaitu keputusan peringatan sebaiknya dapat ditelusuri ke sumber informasi yang mendasarinya.
+
+\subsection{WhatsApp dalam Diseminasi Peringatan Bencana}
+
+WhatsApp dimanfaatkan sebagai saluran diseminasi dan pelaporan dalam berbagai konteks penelitian terdahulu.
+
+Penggunaan WhatsApp sebagai saluran diseminasi peringatan bencana telah didokumentasikan di berbagai konteks. Zurich Climate Resilience Alliance \cite{ZurichMalawi2023} menggunakan grup WhatsApp komunitas untuk memperkuat sistem peringatan dini banjir di Malawi dan menemukan bahwa pendekatan ini berhasil menjangkau masyarakat tanpa memerlukan infrastruktur baru. Penelitian~\cite{Palen2016} menunjukkan bahwa platform perpesanan digital telah menjadi saluran koordinasi respons bencana yang efektif. Dalam konteks Indonesia, penelitian~\cite{Baihaky2025} mengembangkan sistem diseminasi informasi banjir di Desa Citeureup yang memanfaatkan \textit{backend} terpusat untuk mengelola data banjir dan mengirimkan peringatan, meskipun belum mengintegrasikan WhatsApp sebagai saluran dua arah. Penelitian~\cite{Jeisa2025} mengembangkan modul pengguna untuk sistem serupa dengan metode iteratif inkremental dan mendapatkan tingkat kepuasan pengguna 88,6\%, namun juga belum memanfaatkan WhatsApp untuk pelaporan dari masyarakat.
+
+Sebagian besar penelitian yang ada memanfaatkan WhatsApp hanya sebagai saluran keluaran satu arah. Penelitian ini mengisi celah tersebut dengan mengintegrasikan WhatsApp sebagai saluran dua arah, yaitu sebagai saluran masukan untuk laporan LIK dan sebagai saluran keluaran untuk notifikasi peringatan. Penelitian~\cite{Kokorsch2026} menunjukkan bahwa sistem peringatan berbasis perangkat seluler di Islandia efektif dalam menyeimbangkan keamanan dan mobilitas pengguna; peringatan berbasis dampak juga diapresiasi tinggi oleh pengguna. Penelitian~\cite{Jamal2026} juga merekomendasikan perluasan peringatan berbasis perangkat seluler dalam sistem EWS sebagai langkah strategis untuk meningkatkan jangkauan dan efektivitas diseminasi.
+
+\subsection{Crowdsourcing Informasi Bencana}
+
+\textit{Crowdsourcing} informasi bencana melalui media sosial menempatkan masyarakat sebagai sensor sosial yang menghasilkan data kondisi lapangan.
+
+Pemanfaatan masyarakat sebagai sumber informasi kondisi lapangan melalui mekanisme \textit{crowdsourcing} telah diteliti secara luas. Penelitian~\cite{Kaviani2023} melakukan tinjauan sistematis terhadap \textit{crowdsourcing} informasi bencana melalui media sosial dan menemukan bahwa masyarakat yang berperan sebagai sensor sosial dapat menghasilkan data kondisi lapangan yang berharga secara \textit{near real-time}. Studi ini mengidentifikasi tantangan utama berupa keandalan informasi, kualitas data, dan latensi pemrosesan. Penelitian~\cite{DeAlbuquerque2015} menunjukkan bahwa data \textit{crowdsourced} dari media sosial memiliki korelasi spasial yang tinggi dengan data sensor resmi selama banjir di Saxony, Jerman.
+
+Dalam konteks nelayan pesisir, \textit{crowdsourcing} tidak hanya berarti pengumpulan laporan warga, tetapi juga pengumpulan observasi yang berakar pada LIK. Temuan penelitian~\cite{Fajrillah2026} menunjukkan bahwa LIK memiliki tingkat adopsi universal pada komunitas nelayan, sedangkan EWS berbasis ICT belum mencapai tingkat penerimaan yang sama. Kondisi ini menunjukkan bahwa laporan \textit{crowdsourced} akan lebih bermakna apabila sistem mampu menerima bentuk observasi yang sesuai dengan cara nelayan memahami risiko, bukan hanya meminta pengguna mengikuti kategori teknis yang asing bagi mereka.
+
+Penelitian ini mengadopsi konsep \textit{crowdsourcing} melalui WhatsApp dan aplikasi web sebagai antarmuka pengiriman laporan. Laporan yang masuk tidak diperlakukan sebagai informasi anekdotal semata, tetapi dipetakan ke kode LIK terformalisasi dan diproses oleh LIK Inference Engine. Dengan demikian, masyarakat berperan sebagai sensor sosial yang tidak hanya mengirimkan data, tetapi juga membawa konteks pengetahuan lokal yang telah divalidasi secara komunitas.
+
+\subsection{Internet of Things dalam Sistem Peringatan Dini}
+
+IoT berperan dalam sistem peringatan dini melalui pemanfaatan perangkat aktuator dan protokol komunikasi ringan untuk diseminasi peringatan.
+
+Penelitian~\cite{Shah2023} melakukan tinjauan sistematis terhadap sistem peringatan dini banjir berbasis IoT dan menemukan bahwa perangkat IoT dapat mempersingkat interval antara deteksi bahaya dan penyampaian peringatan kepada masyarakat. Penelitian~\cite{Koc2023} memperluas tinjauan ini ke berbagai jenis bencana dan menyimpulkan bahwa IoT sebagai saluran keluaran peringatan sangat potensial untuk menjangkau masyarakat di daerah terpencil tanpa akses internet. penelitian~\cite{AlFuqaha2015} memberikan tinjauan komprehensif protokol komunikasi IoT dan mengidentifikasi MQTT sebagai protokol yang sesuai untuk komunikasi \textit{publish-subscribe} dengan \textit{overhead} rendah.
+
+Penelitian~\cite{Wahyudi2025} menegaskan bahwa IoT menunjukkan relevansi tinggi dalam konteks Indonesia sebagai pendorong pencapaian Tujuan Pembangunan Berkelanjutan, khususnya pada aplikasi pemantauan lingkungan dan manajemen bencana. Penelitian~\cite{Pandey2025} mengidentifikasi MQTT dan CoAP sebagai protokol komunikasi kunci untuk jaringan sensor IoT; MQTT unggul dalam skenario yang memerlukan koneksi \textit{persistent} dan \textit{overhead} rendah. Penelitian~\cite{Nageye2025} mendemonstrasikan sistem drainase cerdas berbasis IoT untuk manajemen banjir yang mengintegrasikan sensor, aplikasi web untuk visualisasi \textit{real-time}, dan mekanisme peringatan otomatis.
+
+Di sisi inklusivitas peringatan, penelitian~\cite{Dixon2018,Dixon2022} mendemonstrasikan sistem peringatan dini longsor berbasis perangkat akustik berbiaya rendah yang dioperasikan langsung oleh komunitas. Penelitian~\cite{Cooper2024} menegaskan pentingnya peringatan multimodal yang menggabungkan isyarat visual, auditori, dan teks agar seluruh kelompok, termasuk penyandang tunarungu dan kelompok rentan lainnya, dapat menerima dan merespons peringatan secara tepat. Penelitian~\cite{Gunduz2025} menunjukkan bahwa sirene dan pengeras suara tetap menjadi metode komunikasi peringatan lokal yang penting di daerah rawan banjir karena tidak bergantung pada kepemilikan perangkat digital pribadi.
+
+\subsection{Posisi Penelitian}
+
+Berdasarkan tinjauan pustaka, penelitian yang secara simultan mengintegrasikan tiga saluran komunikasi (WhatsApp, aplikasi web, dan IoT), formalisasi LIK nelayan, data BMKG, dan mekanisme fusi informasi berbasis aturan dalam satu arsitektur sistem peringatan dini belum ditemukan dalam literatur yang ada. Kebaruan penelitian ini terletak pada pengembangan arsitektur sistem peringatan dini terintegrasi yang menghubungkan pelaporan \textit{crowdsourced} berbasis LIK, data prakiraan BMKG, dan fusi informasi berbasis aturan dalam satu \textit{pipeline} dari penerimaan laporan hingga diseminasi peringatan multisaluran, dengan integrasi formalisasi LIK~\cite{Fajrillah2026} ke dalam LIK Inference Engine dan mekanisme fusi informasi LIK--BMKG, serta verifikasi fungsionalitas sistem yang telah terimplementasi, merealisasikan tahap integrasi (\textit{Stage 3}) yang dinyatakan sebagai riset mendatang oleh penelitian~\cite{Fajrillah2026}. Tabel~\ref{tab:perbandingan_penelitian} menyajikan perbandingan penelitian terdahulu terhadap penelitian ini.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Perbandingan penelitian terdahulu terhadap penelitian ini}
+    \label{tab:perbandingan_penelitian}
+    \begin{tabular}{|p{2.5cm}|p{2.8cm}|c|c|c|p{2.5cm}|}
+        \hline
+        \textbf{Penelitian} & \textbf{Fokus} & \textbf{Saluran} & \textbf{LIK} & \textbf{Fusi} & \textbf{Gap} \\
+        \hline
+        \cite{Shah2023,Koc2023} & EWS berbasis IoT & IoT & Tidak & Tidak & Tanpa WhatsApp, tanpa LIK \\
+        \hline
+        \cite{ZurichMalawi2023} & WhatsApp EWS banjir & WA & Tidak & Tidak & Satu arah, tanpa IoT, tanpa LIK \\
+        \hline
+        \cite{Baihaky2025,Jeisa2025} & Sistem informasi banjir & Web & Tidak & Tidak & Tanpa WhatsApp dua arah \\
+        \hline
+        \textbf{Penelitian ini} & EWS terintegrasi pesisir & WA, Web, dan IoT & Ya & Ya & Integrasi tiga saluran, LIK, BMKG, dan verifikasi fungsional \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Berdasarkan Tabel~\ref{tab:perbandingan_penelitian}, seluruh penelitian terdahulu hanya mencakup satu saluran komunikasi dan tidak mengintegrasikan LIK maupun mekanisme fusi informasi. Penelitian berbasis IoT tidak memanfaatkan WhatsApp sebagai saluran dua arah, penelitian berbasis WhatsApp tidak mengintegrasikan IoT maupun aplikasi web, dan penelitian berbasis web tidak mendukung WhatsApp dua arah. Penelitian ini mengisi celah tersebut dengan mengembangkan arsitektur terdistribusi yang memanfaatkan \textit{microservice}, antrian pesan, LIK Inference Engine, dan Risk Fusion Engine untuk menghubungkan laporan \textit{crowdsourced} berbasis LIK, data BMKG, serta perangkat aktuator dalam satu alur peringatan dini yang terintegrasi.
+
+%==============================================================================
+\section{Landasan Teori}
+%==============================================================================
+
+\subsection{Sistem Peringatan Dini Bencana (\textit{Early Warning System})}
+
+Sistem peringatan dini (\textit{Early Warning System}, EWS) adalah mekanisme terintegrasi yang mendeteksi potensi bahaya dan menyampaikan informasi peringatan kepada masyarakat sebelum bencana mencapai puncak keparahannya \cite{UNDRR2017terminology}. UNDRR mendefinisikan EWS yang efektif sebagai sistem yang bersifat \textit{people-centred} dan \textit{end-to-end}, dengan informasi bahaya yang dapat diterima, dipahami, dan ditindaklanjuti oleh seluruh segmen masyarakat \cite{UNDRR2015sendai}.
+
+Komponen rantai EWS menurut UNDRR terdiri atas empat elemen yang saling bergantung. Pertama, pengetahuan tentang risiko (\textit{risk knowledge}), yaitu pemetaan bahaya, kerentanan, dan kapasitas komunitas. Kedua, pemantauan dan peramalan (\textit{monitoring and forecasting}), yaitu pengumpulan data \textit{real-time} dan informasi kondisi berbahaya. Ketiga, diseminasi peringatan (\textit{warning dissemination}), yaitu pengiriman informasi ke masyarakat terdampak melalui berbagai saluran. Keempat, kapabilitas respons (\textit{response capability}), yaitu kesiapan masyarakat untuk bertindak berdasarkan peringatan \cite{UNDRR2015sendai}. Keempat komponen ini digambarkan pada Gambar~\ref{fig:ews_chain}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.95\textwidth]{gambar/rantaikomponensistemperingatandiniundrr.png}
+	\caption{Rantai komponen sistem peringatan dini menurut UNDRR \cite{UNDRR2015sendai}.}
+	\label{fig:ews_chain}
+\end{figure}
+
+Berdasarkan Gambar~\ref{fig:ews_chain}, keempat komponen EWS membentuk rantai yang saling bergantung. Kegagalan pada satu komponen dapat menyebabkan kegagalan keseluruhan sistem. Penelitian ini berfokus pada komponen kedua (pemantauan dan peramalan berbasis laporan \textit{crowdsourced}) dan ketiga (diseminasi peringatan multisaluran), serta menggunakan data BMKG sebagai salah satu sumber informasi dalam fusi risiko.
+
+\subsection{Pengetahuan Lokal Nelayan dalam Sistem Informasi}
+
+Pengetahuan lokal (\textit{local knowledge}) adalah pemahaman yang dibangun komunitas melalui pengalaman berulang dalam berinteraksi dengan lingkungan alam \cite{Berkes2012}. Dalam bidang meteorologi, pengetahuan semacam ini, yang sering disebut etnometeorologi, mencakup kemampuan membaca tanda-tanda alam sebagai indikator perubahan cuaca yang telah diwariskan secara turun-temurun \cite{Speranza2010}.
+
+Dalam arsitektur sistem yang dikembangkan, pengetahuan lokal nelayan dimanfaatkan sebagai data masukan utama melalui mekanisme laporan \textit{crowdsourced}. Nelayan mengirimkan laporan kondisi lapangan melalui WhatsApp atau aplikasi web, yang kemudian dipetakan ke kode LIK terformalisasi. Ketika laporan tersebut menunjukkan tanda risiko, sistem mengeksekusi \textit{pipeline} yang terdiri atas empat tahap, yaitu penerimaan dan validasi laporan, pencocokan kode LIK oleh LIK Inference Engine, fusi informasi dengan data BMKG oleh Risk Fusion Engine, dan penerbitan peringatan multisaluran.
+
+Formalisasi pengetahuan lokal ke dalam parameter terstruktur dilakukan melalui pemetaan berbentuk tripel dan metadata yang menghubungkan Atribut, Objek, Nilai, Efek, dan Antisipasi Aksi \cite{Fajrillah2026}. Setiap tanda alam dapat diuraikan menjadi satu atau beberapa subkode yang dihubungkan oleh relasi logika AND atau OR. Sebagai contoh, LIK Wn-6 (Burung Camar) dapat diformalisasi menjadi dua subkode yang harus terpenuhi secara bersamaan, yaitu pergerakan tergesa dan suara keras. Struktur formalisasi ini memungkinkan pemrosesan otomatis oleh sistem tanpa kehilangan konteks pengetahuan lokal yang mendasarinya.
+
+\subsection{LIK Inference Engine}
+
+LIK Inference Engine adalah komponen berbasis aturan yang menerjemahkan laporan nelayan menjadi sinyal risiko berdasarkan katalog LIK terformalisasi. Komponen ini menerima masukan berupa kode LIK, lokasi pantai, waktu laporan, dan deskripsi kondisi lapangan. Masukan tersebut kemudian dicocokkan dengan katalog LIK yang memuat metadata Atribut, Objek, Nilai, Efek, dan Antisipasi Aksi \cite{Fajrillah2026}.
+
+Proses inferensi terdiri atas tiga tahap. Pertama, sistem mencocokkan laporan dengan kode LIK yang telah tersedia dalam katalog. Kedua, sistem mengevaluasi relasi logika antarsubkode, baik relasi AND maupun OR. Ketiga, sistem menghasilkan tingkat risiko dan rekomendasi tindakan berdasarkan Efek dan Antisipasi Aksi yang terkait dengan tanda tersebut. Dengan pendekatan ini, LIK yang semula berupa pengetahuan lisan dapat digunakan sebagai bagian dari \textit{pipeline} sistem peringatan dini yang dapat ditelusuri dan diverifikasi.
+
+\subsection{Risk Fusion Engine}
+
+Risk Fusion Engine adalah komponen yang menggabungkan sinyal LIK dan data BMKG untuk menghasilkan keputusan risiko yang lebih dapat ditindaklanjuti. Komponen ini tidak menggantikan sumber resmi, melainkan memfusikan informasi komunitas dan informasi meteorologi dalam satu alur keputusan. Pendekatan ini sejalan dengan rekomendasi penelitian~\cite{Hermans2022} mengenai integrasi pengetahuan lokal dan ilmiah, serta penelitian~\cite{Takenouchi2020} mengenai manfaat integrasi informasi meteorologi dan informasi komunitas.
+
+Risk Fusion Engine menggunakan logika OR untuk mendukung sensitivitas sistem terhadap kondisi berbahaya yang cepat berubah. Apabila LIK Inference Engine menunjukkan indikasi risiko atau data BMKG menunjukkan kondisi berbahaya, sistem dapat menerbitkan status risiko dan meneruskannya ke saluran diseminasi. Setiap keputusan tetap mencatat sumber sinyal yang memicu peringatan sehingga transparansi dan auditabilitas keputusan dapat dipertahankan.
+
+\subsection{WhatsApp Gateway Berbasis OpenClaw}
+
+WhatsApp adalah aplikasi perpesanan instan milik Meta Platforms, Inc.\ dengan penetrasi pengguna tertinggi di Indonesia berdasarkan survei APJII 2024 \cite{APJII2024}. Dalam konteks pengembangan sistem, Meta menyediakan WhatsApp Business Platform, yaitu sekumpulan API yang memungkinkan organisasi mengirim dan menerima pesan secara terprogram \cite{MetaWhatsApp2024}.
+
+Penelitian ini menggunakan OpenClaw sebagai \textit{gateway} WhatsApp yang dijalankan secara \textit{self-hosted} pada VPS. OpenClaw adalah pustaka \textit{open-source} yang berfungsi sebagai jembatan antara WhatsApp Web dan aplikasi \textit{backend} yang memungkinkan pengiriman dan penerimaan pesan secara terprogram tanpa bergantung pada penyedia \textit{gateway} pihak ketiga yang berbayar \cite{OpenClawDocs2024}. Arsitektur komunikasi WhatsApp dalam sistem ini bersifat \textit{asynchronous}: \textit{backend} Hono mengirimkan pesan ke antrian Redis Stream (openclaw:outbound), yang kemudian dikonsumsi oleh OpenClaw Bridge dan diteruskan ke WhatsApp.
+
+Aliran pesan keluaran dapat dinyatakan sebagai:
+
+$$\mathit{Backend} \xrightarrow{\mathit{Redis\ Stream}} \mathit{OpenClaw\ Bridge} \xrightarrow{\mathit{WhatsApp\ Web}} \mathit{Penerima}$$
+
+Di sisi masukan, OpenClaw menerima pesan dari pengguna WhatsApp dan mengirimkannya ke endpoint /api/openclaw/webhook pada \textit{backend} melalui mekanisme \textit{webhook} HTTP POST. Sistem mengenali dua perintah teks, yaitu !lapor untuk mengirim laporan kondisi lapangan berbasis LIK dan !peringatan untuk memeriksa status peringatan aktif pada pantai terdekat. Pendekatan ini menjadikan WhatsApp sebagai saluran dua arah yang sepenuhnya terintegrasi dengan sistem peringatan dini.
+
+\subsection{\textit{Internet of Things} (IoT) sebagai Aktuator Peringatan}
+
+\textit{Internet of Things} (IoT) adalah paradigma komputasi yang melengkapi objek fisik dengan perangkat lunak dan konektivitas jaringan agar dapat mengumpulkan atau menerima data secara otomatis \cite{Koc2023}. Dalam konteks sistem peringatan dini, perangkat IoT dapat berperan sebagai aktuator, yakni komponen yang menghasilkan aksi fisik berdasarkan perintah dari sistem pusat. Pada penelitian ini, perangkat IoT berupa ESP32 Dev Module dan \textit{active buzzer} digunakan sebagai aktuator peringatan auditori berskala laboratorium yang merepresentasikan integrasi dengan toa masjid atau pengeras suara komunitas pada penerapan lapangan.
+
+Komunikasi antara \textit{backend} dan perangkat IoT dalam penelitian ini menggunakan protokol MQTT (\textit{Message Queuing Telemetry Transport}), sebuah protokol \textit{publish-subscribe} yang dirancang untuk perangkat dengan sumber daya terbatas \cite{Banks2019}. Arsitektur MQTT terdiri atas tiga komponen, yaitu \textit{broker} yang mengelola distribusi pesan, \textit{publisher} yang mengirimkan pesan ke topik tertentu, dan \textit{subscriber} yang berlangganan ke topik untuk menerima pesan \cite{Alouache2018}. Topologi komunikasi IoT yang menghubungkan \textit{backend} dengan perangkat di lokasi pantai ditampilkan pada Gambar~\ref{fig:mqtt_topology}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.95\textwidth]{gambar/topology_pubsubmqtt.png}
+	\caption{Topologi publish-subscribe MQTT dalam sistem peringatan dini.}
+	\label{fig:mqtt_topology}
+\end{figure}
+
+Dalam sistem ini, \textit{broker} Mosquitto dijalankan sebagai kontainer Docker pada VPS, \textit{backend} Hono bertindak sebagai \textit{publisher} yang mengirimkan perintah peringatan ke topik seperti alert/pantai\_lampuuk, dan perangkat ESP32 Dev Module bertindak sebagai \textit{subscriber} yang mendengarkan topik masing-masing. Ketika pesan peringatan diterima, ESP32 memicu \textit{active buzzer} untuk menghasilkan pola bunyi peringatan yang telah dikonfigurasi. Subsistem IoT ini telah divalidasi dalam lingkungan jaringan lokal. Dalam penerapan lapangan, pola pemicu yang sama dapat dikembangkan untuk mengaktifkan toa masjid atau pengeras suara komunitas, sedangkan penelitian ini membatasi perangkat fisik pada perangkat peringatan auditori berbasis \textit{active buzzer} sebagai permisalan aktuator suara. Integrasi perangkat fisik dengan broker MQTT pada VPS serta penerapan perangkat pada seluruh lokasi pantai merupakan ruang lingkup pengembangan lanjutan.
+
+Keunggulan utama MQTT dibandingkan HTTP REST untuk komunikasi IoT adalah \textit{overhead} protokol yang jauh lebih rendah, dukungan QoS (\textit{Quality of Service}) tiga tingkat, dan kemampuan mempertahankan koneksi \textit{persistent} sehingga menghindari latensi pembukaan koneksi baru pada setiap pengiriman \cite{Alouache2018}. Perangkat IoT berbasis ESP32 Dev Module dan \textit{active buzzer} ini berfungsi sebagai aktuator peringatan auditori berskala laboratorium yang menjangkau warga yang tidak memiliki perangkat \textit{smartphone} atau koneksi internet aktif, serta merepresentasikan integrasi dengan toa masjid atau pengeras suara komunitas pada penerapan lapangan.
+
+\subsection{Aplikasi Web dan Arsitektur REST API}
+
+Aplikasi web (\textit{web application}) adalah perangkat lunak yang berjalan di atas infrastruktur internet dan dapat diakses melalui peramban (\textit{browser}) tanpa instalasi di perangkat pengguna \cite{Sommerville2015}. Dalam sistem peringatan dini, aplikasi web berperan ganda: sebagai saluran masukan yang menerima laporan dari komunitas, dan sebagai saluran keluaran yang menyajikan informasi peringatan secara \textit{real-time}.
+
+\textit{Representational State Transfer} (REST) adalah gaya arsitektur yang mendefinisikan seperangkat batasan untuk layanan web yang \textit{stateless}, \textit{cacheable}, dan dapat beroperasi di berbagai platform \cite{Fielding2000}. API berbasis REST menggunakan metode HTTP standar (GET, POST, PUT, DELETE) dan JSON sebagai format pertukaran data.
+
+Komunikasi \textit{client-server} dalam arsitektur REST mengikuti pola permintaan-respons:
+
+$$\mathit{Client} \xrightarrow{\mathit{HTTP\ Request}} \mathit{Server} \xrightarrow{\mathit{JSON\ Response}} \mathit{Client}$$
+
+Sistem ini mengekspos kelompok \textit{endpoint} REST berikut: /api/report/submit untuk pengiriman laporan, /api/alerts untuk pengambilan peringatan aktif, /api/bmkg untuk data cuaca BMKG, /api/openclaw/webhook untuk menerima pesan WhatsApp masuk, serta /api/sse dan /api/ws untuk pembaruan \textit{real-time}. Selain REST, sistem juga menyediakan \textit{Server-Sent Events} (SSE) dan WebSocket untuk komunikasi \textit{real-time} antara \textit{backend} dan \textit{frontend}, serta \textit{push notification} berbasis Web Push API untuk memberitahu pengguna tanpa perlu membuka aplikasi.
+
+Dalam arsitektur yang dikembangkan, alur masukan dimulai dari pengguna mengirimkan laporan melalui antarmuka aplikasi web atau WhatsApp, yang kemudian divalidasi, diproses oleh \textit{pipeline} klasifikasi risiko berbasis LIK dan fusi informasi, lalu disimpan ke basis data. Evaluasi sistem pada aspek ini difokuskan pada verifikasi fungsionalitas alur tersebut, bukan pada pengukuran latensi kuantitatif.
+
+\subsection{Hono dan Next.js sebagai Arsitektur \textit{Backend-Frontend} Terpisah}
+
+Arsitektur sistem peringatan dini dalam penelitian ini memisahkan \textit{backend} dan \textit{frontend} ke dalam dua layanan yang berjalan secara independen dalam kontainer Docker terpisah, dihubungkan oleh \textit{reverse proxy} Traefik yang mengatur rute berdasarkan nama domain.
+
+Hono adalah \textit{framework} web ringan yang berjalan di atas runtime Bun, yaitu alternatif Node.js yang kompatibel dengan API Node.js standar namun menawarkan performa startup dan pemrosesan yang lebih tinggi \cite{HonoDocs2024,BunDocs2024}. Hono dipilih sebagai \textit{backend API} karena desainnya yang \textit{multi-runtime}, \textit{middleware} bawaan untuk CORS dan autentikasi JWT, serta ukuran bundel yang kecil. \textit{Backend} Hono menangani validasi laporan, pemrosesan LIK Inference Engine, Risk Fusion Engine, komunikasi dengan Redis, kueri basis data melalui Drizzle ORM, dan integrasi dengan layanan eksternal seperti BMKG dan OpenClaw.
+
+\textbf{Next.js} adalah \textit{framework} berbasis React yang digunakan sebagai \textit{frontend} untuk membangun antarmuka pengguna berupa dasbor peringatan dan formulir pelaporan \cite{NextjsDocs2024}. Sejak versi 13, Next.js memperkenalkan App Router berbasis React Server Components yang memungkinkan pemisahan logika server dan klien secara eksplisit. Dalam sistem ini, Next.js mengonsumsi API dari \textit{backend} Hono dan menyajikan halaman yang dirender di sisi server (SSR), dengan pembaruan \textit{real-time} melalui SSE dan WebSocket. Antarmuka peta menggunakan Leaflet dan \textit{push notification} menggunakan Web Push API.
+
+Pemisahan arsitektur ini memberikan keuntungan. Pertama, \textit{scaling} independen, yaitu \textit{backend} dapat diskalakan tanpa memengaruhi \textit{frontend}. Kedua, teknologi terbaik untuk masing-masing peran, yakni Hono untuk API dan Next.js untuk pengalaman pengguna. Ketiga, \textit{deployment} terkontainerisasi yang konsisten melalui Docker Compose.
+
+\subsection{Drizzle ORM dan SQLite sebagai Lapisan Data}
+
+\textit{Object-Relational Mapping} (ORM) adalah teknik yang memetakan objek dalam kode program ke entitas dalam basis data relasional sehingga pengembang dapat mengelola data menggunakan sintaksis bahasa pemrograman tanpa menulis kueri SQL secara langsung. Drizzle ORM adalah ORM modern untuk TypeScript yang menekankan \textit{type-safety}, performa kueri yang mendekati SQL mentah, dan ukuran bundel yang minimal \cite{DrizzleDocs2024}.
+
+Drizzle dipilih menggantikan ORM konvensional seperti Prisma karena beberapa keunggulan. Pertama, kueri yang dihasilkan lebih mendekati SQL mentah tanpa lapisan abstraksi berat. Kedua, tidak memerlukan mesin \textit{query engine} terpisah. Ketiga, integrasi langsung dengan TypeScript melalui inferensi tipe otomatis dari skema tabel.
+
+Skema data dalam penelitian ini mendefinisikan lima model relasional yang mencerminkan alur data sistem peringatan dini:
+
+$$\texttt{beaches} \xrightarrow{1..N} \texttt{reports} \xrightarrow{1..N} \texttt{likInferences}$$
+$$\texttt{beaches} \xrightarrow{1..N} \texttt{bmkgSnapshots}$$
+$$\texttt{likInferences} \xrightarrow{1..1} \texttt{riskFusionResults}$$
+
+Relasi ini memungkinkan sistem untuk mengelola lokasi pantai yang dipantau, menyimpan setiap laporan \textit{crowdsourced} dari nelayan, mencatat hasil inferensi LIK untuk setiap laporan, menyimpan \textit{snapshot} data cuaca BMKG sebagai sumber informasi resmi, dan menyimpan hasil fusi informasi LIK--BMKG untuk transparansi keputusan.
+
+\textbf{SQLite} dipilih sebagai mesin basis data karena ringan, tanpa memerlukan server terpisah, dan berjalan sebagai \textit{embedded database} langsung di dalam kontainer \textit{backend} \cite{SQLiteDocs2024}. Basis data SQLite disimpan sebagai berkas (disaster.db) pada \textit{volume persisten} Docker sehingga data tetap terjaga meskipun kontainer dihidupkan ulang. Kombinasi SQLite dengan Drizzle ORM menghasilkan kueri \textit{type-safe} yang efisien tanpa memerlukan lapisan jaringan tambahan.
+
+\subsection{BMKG Open Data API sebagai Sumber Data Cuaca}
+
+BMKG (\textit{Badan Meteorologi, Klimatologi, dan Geofisika}) adalah lembaga pemerintah nonkementerian yang bertanggung jawab atas pemantauan dan penyebaran informasi meteorologi resmi di Indonesia \cite{BMKG2026}. BMKG menyediakan akses data cuaca publik melalui \textbf{BMKG Open Data API} yang melayani permintaan prakiraan cuaca per kecamatan menggunakan parameter kode administrasi wilayah tingkat 4 (adm4).
+
+Struktur respons dari API ini mengikuti skema:
+
+$$\mathit{Response} = \langle \mathit{lokasi},\ \mathit{data}[\ ] \rangle$$
+
+dengan lokasi yang berisi metadata geografis (nama kecamatan, kabupaten, provinsi, koordinat) dan data yang berisi larik prakiraan per hari. Setiap hari memuat larik prakiraan per 3 jam. Setiap entri prakiraan memuat suhu ($^\circ$C), kelembapan relatif (\%), kecepatan angin (km/jam), arah angin, tutupan awan (\%), visibilitas, dan deskripsi cuaca dalam Bahasa Indonesia.
+
+Dalam sistem ini, data BMKG digunakan sebagai sumber informasi resmi dalam \textit{pipeline} peringatan. Sistem mengambil data prakiraan cuaca untuk setiap pantai menggunakan kode administrasi wilayah tingkat 4 (adm4) yang dipetakan ke lima lokasi pantauan. Saat laporan \textit{crowdsourced} masuk, sistem mengambil \textit{snapshot} data cuaca BMKG terbaru untuk pantai terkait dan menyimpannya ke tabel bmkgSnapshots. Klasifikasi risiko BMKG dilakukan melalui dua mekanisme. Pertama, pengecekan kode cuaca (\textit{weather code}) terhadap daftar 25 kode cuaca berbahaya yang mencakup hujan lebat, badai petir, dan salju. Kedua, pengecekan kecepatan angin terhadap ambang batas. Kedua sinyal ini digabungkan: jika kode cuaca termasuk berbahaya atau kecepatan angin melebihi ambang batas, sistem menandai kondisi sebagai tidak aman (\textit{unsafe}). Data tersebut kemudian digunakan oleh Risk Fusion Engine bersama sinyal LIK untuk menghasilkan status risiko. Pendekatan dua sumber ini meningkatkan keterlacakan keputusan karena setiap peringatan dapat ditelusuri ke laporan komunitas, data BMKG, atau kombinasi keduanya.
+
+\subsection{Redis sebagai Antrian Pesan dan \textit{Cache}}
+
+Redis (\textit{Remote Dictionary Server}) adalah penyimpanan data struktur \textit{in-memory} yang digunakan sebagai basis data, \textit{cache}, dan \textit{message broker} \cite{RedisDocs2024}. Dalam sistem ini, Redis memainkan dua peran kunci. Pertama, sebagai antrian pesan menggunakan fitur Redis Streams; \textit{backend} Hono menerbitkan pesan keluaran WhatsApp ke \textit{stream} openclaw:outbound yang kemudian dikonsumsi oleh OpenClaw Bridge. Kedua, sebagai \textit{cache} untuk data BMKG dan data pantai yang diakses secara frekuen, mengurangi jumlah kueri ke basis data SQLite dan API BMKG eksternal. Selain itu, Redis menyimpan data peringatan aktif per pantai dengan masa berlaku (\textit{time-to-live}) 12 jam guna mencegah penerbitan peringatan ganda pada rentang waktu yang sama.
+
+Penggunaan Redis Streams sebagai mekanisme antrian memberikan keunggulan dibandingkan pemanggilan langsung HTTP. Pertama, \textit{decoupling}, yaitu \textit{backend} tidak perlu menunggu konfirmasi dari OpenClaw. Kedua, ketahanan, yaitu pesan tetap tersimpan hingga dikonsumsi sehingga tidak hilang jika OpenClaw Bridge mengalami gangguan sementara. Ketiga, keterlacakan, yaitu setiap pesan dalam \textit{stream} memiliki identitas unik sehingga konsumsi dapat dilacak secara sekuensial menggunakan perintah \texttt{XREAD}.
+
+\subsection{Docker dan Arsitektur Terdistribusi}
+
+Docker adalah platform \textit{containerization} yang memungkinkan pengemasan aplikasi dan dependensinya ke dalam kontainer yang ringan, portabel, dan dapat direproduksi \cite{DockerDocs2024}. Dalam penelitian ini, seluruh komponen sistem dijalankan sebagai kontainer Docker yang dikoordinasikan melalui Docker Compose. Arsitektur terdistribusi ini terdiri atas enam kontainer utama, yaitu Redis untuk antrian pesan dan \textit{cache}, Hono dan Bun untuk \textit{backend API}, Next.js untuk \textit{frontend}, OpenClaw Bridge untuk integrasi WhatsApp, FastAPI untuk layanan inferensi LIK, dan Mosquitto MQTT \textit{broker} untuk komunikasi IoT. Traefik bertindak sebagai \textit{reverse proxy} yang mengatur rute lalu lintas HTTP berdasarkan nama domain (samudraapp.id untuk \textit{frontend}, api.samudraapp.id untuk \textit{backend}).
+
+Pendekatan terdistribusi berbasis kontainer memberikan keuntungan. Pertama, isolasi, yaitu setiap layanan berjalan dalam lingkungan terpisah tanpa konflik dependensi. Kedua, skalabilitas, yaitu setiap kontainer dapat diskalakan secara independen. Ketiga, reproduktibilitas, yaitu konfigurasi Docker Compose memastikan lingkungan yang konsisten antara pengembangan dan produksi. Keempat, pemulihan otomatis, yaitu Docker Compose mendukung kebijakan \textit{restart} yang memulai ulang kontainer yang mengalami kegagalan \cite{DockerDocs2024}.
+
+\subsection{Latensi Jaringan}
+
+Latensi jaringan didefinisikan sebagai selisih waktu antara pengiriman data dari sumber dan penerimaan data di tujuan \cite{Krishna2024}. Dalam konteks sistem peringatan dini, latensi merupakan metrik kritis karena menentukan seberapa cepat peringatan dapat disampaikan kepada masyarakat. Setiap detik penundaan dalam sistem peringatan dini dapat memiliki dampak signifikan terhadap keselamatan jiwa.
+
+Latensi total pada sistem ini merupakan akumulasi dari beberapa komponen, yaitu latensi jaringan internet, latensi pemrosesan LIK Inference Engine, latensi pemrosesan Risk Fusion Engine, latensi antrian Redis Stream, latensi pemrosesan oleh OpenClaw Bridge, dan latensi penulisan ke basis data SQLite. Meskipun latensi merupakan aspek penting dalam evaluasi EWS, penelitian ini memfokuskan evaluasi pada verifikasi fungsionalitas sistem, sementara pengukuran latensi secara kuantitatif direkomendasikan sebagai pengembangan berikutnya.
+
+%==============================================================================
+\section{Analisis Perbandingan Metode}
+%==============================================================================
+
+\subsection{Perbandingan Saluran Diseminasi Peringatan}
+
+Terdapat beberapa pilihan saluran komunikasi yang umum digunakan dalam diseminasi peringatan bencana. Tabel~\ref{tab:perbandingan_saluran} menyajikan perbandingan karakteristik saluran-saluran tersebut.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Perbandingan saluran diseminasi peringatan bencana}
+    \label{tab:perbandingan_saluran}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Saluran} & \textbf{Jangkauan} & \textbf{Akses Baru} & \textbf{Dua Arah} & \textbf{Infrastruktur Baru} \\
+        \hline
+        WhatsApp         & Luas               & Tidak               & Ya                & Tidak \\
+        SMS              & Sangat Luas        & Tidak               & Terbatas          & Tidak \\
+        Aplikasi Khusus  & Terbatas           & Ya (unduh)          & Ya                & Ya \\
+        Email            & Sedang             & Tidak               & Ya                & Tidak \\
+        IoT Buzzer/Toa   & Lokal              & Tidak               & Tidak             & Ya (perangkat) \\
+        \hline
+    \end{tabular}
+\end{table}
+
+WhatsApp dipilih karena memiliki penetrasi tertinggi di Indonesia tanpa memerlukan instalasi baru dari pihak warga \cite{APJII2024}. Pendekatan ini sejalan dengan kebutuhan mengurangi hambatan adopsi pada komunitas yang telah memiliki praktik komunikasi sehari-hari. IoT berbasis \textit{active buzzer} dipilih sebagai aktuator peringatan auditori berskala laboratorium yang merepresentasikan integrasi lapangan dengan toa masjid atau pengeras suara komunitas untuk menjangkau warga yang tidak memiliki perangkat seluler atau koneksi internet aktif. Kombinasi keduanya bersama aplikasi web menutup celah jangkauan yang tidak dapat diselesaikan oleh satu saluran tunggal.
+
+\subsection{Perbandingan Pendekatan Fusi Informasi}
+
+Tabel~\ref{tab:perbandingan_fusi} menyajikan perbandingan pendekatan fusi informasi yang relevan untuk penggabungan sinyal LIK dan BMKG.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Perbandingan pendekatan fusi informasi}
+    \label{tab:perbandingan_fusi}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{|l|p{3cm}|p{3cm}|p{3cm}|}
+        \hline
+        \textbf{Pendekatan} & \textbf{Kelebihan} & \textbf{Keterbatasan} & \textbf{Kesesuaian} \\
+        \hline
+        Logika AND (berbasis aturan) & Mengurangi peringatan palsu & Berisiko menunda peringatan jika satu sumber belum tersedia & Cocok untuk kondisi yang memerlukan konfirmasi ketat \\
+        \hline
+        Logika OR (berbasis aturan) & Responsif terhadap indikasi risiko dari salah satu sumber & Memerlukan pencatatan sumber sinyal untuk transparansi & Cocok untuk bahaya yang berkembang cepat \\
+        \hline
+        Dempster-Shafer & Memodelkan ketidakpastian tanpa probabilitas prior & Paradoks \textit{one vote negative} pada bukti bertentangan; kompleksitas komputasi BPA \cite{yan2021,xi2025} & Kurang sesuai untuk dua sumber yang heterogen \\
+        \hline
+        Logika fuzzy & Menangani ketidakjelasan melalui fungsi keanggotaan & Memerlukan perancangan fungsi keanggotaan dan basis aturan; sulit menangani konflik \cite{daniello2023} & Moderat, tetapi terlalu kompleks untuk keputusan biner \\
+        \hline
+        Jaringan Bayesian & Penalaran probabilistik dengan dependensi kondisional & Memerlukan probabilitas prior dan data pelatihan \cite{ikegwu2026} & Kurang sesuai karena data historis LIK--BMKG tidak tersedia \\
+        \hline
+        Pemungutan suara berbobot & Demokratis dan memanfaatkan kelebihan komplementer & Penentuan bobot memerlukan kalibrasi \cite{tsao2026,xi2025} & Moderat; logika OR merupakan kasus khusus dengan bobot seragam \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Penelitian ini memilih logika OR karena konteks nelayan pesisir menuntut respons cepat terhadap kondisi berbahaya yang dapat berubah dalam waktu singkat. Asimetri biaya antara peringatan terlewat dan peringatan palsu secara kuat mendukung logika OR: peringatan terlewat dapat berakibat fatal, sedangkan peringatan palsu hanya menimbulkan ketidaknyamanan sementara \cite{yan2021}. Teori Dempster-Shafer berisiko menghasilkan paradoks \textit{one vote negative} yang justru bertentangan dengan prinsip kehati-hatian dalam EWS pesisir \cite{yan2021,xi2025}. Logika fuzzy mampu menangani ketidakjelasan sinyal LIK, tetapi memerlukan perancangan fungsi keanggotaan yang subjektif dan kesulitan menangani bukti yang saling bertentangan \cite{daniello2023}. Jaringan Bayesian memerlukan probabilitas prior yang tidak tersedia dalam konteks ini \cite{ikegwu2026}. Sementara itu, penelitian~\cite{guliyeva2026} menegaskan bahwa kesenjangan antara fusi berskala penelitian dan penyebaran operasional menunjukkan bahwa pendekatan sederhana dan dapat ditindaklanjuti lebih sesuai untuk EWS di lapangan. Untuk mengurangi kelemahan logika OR, sistem menyimpan sumber sinyal yang memicu peringatan, baik dari LIK, BMKG, maupun kombinasi keduanya. Dengan demikian, keputusan tetap dapat ditelusuri tanpa mengorbankan kecepatan respons.
+
+\subsection{Perbandingan Protokol Komunikasi IoT}
+
+Beberapa protokol komunikasi yang umum digunakan untuk perangkat IoT adalah MQTT, HTTP REST, WebSocket, dan CoAP. Tabel~\ref{tab:perbandingan_iot} menyajikan perbandingannya.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Perbandingan protokol komunikasi IoT}
+    \label{tab:perbandingan_iot}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Protokol} & \textbf{\textit{Overhead}} & \textbf{Latensi} & \textbf{Keandalan} & \textbf{Kompleksitas} \\
+        \hline
+        MQTT       & Rendah        & Sangat Rendah & Tinggi (QoS)  & Sedang \\
+        HTTP REST  & Tinggi        & Sedang        & Tinggi        & Rendah \\
+        WebSocket  & Rendah        & Rendah        & Sedang        & Sedang \\
+        CoAP       & Sangat Rendah & Rendah        & Sedang        & Tinggi \\
+        \hline
+    \end{tabular}
+\end{table}
+
+MQTT dipilih dalam penelitian ini sebagai protokol komunikasi IoT karena \textit{overhead} protokolnya yang rendah, dukungan QoS tiga tingkat yang menjamin keandalan pengiriman pesan, serta desain \textit{publish-subscribe} yang cocok untuk perangkat aktuator auditori seperti \textit{active buzzer} pada prototipe dan toa atau pengeras suara pada penerapan lapangan \cite{Banks2019,Alouache2018}. HTTP REST tetap digunakan untuk komunikasi antara \textit{frontend} dan \textit{backend}, serta antara \textit{backend} dan OpenClaw Bridge, karena pola permintaan-respons lebih sesuai.
+
+\subsection{Perbandingan Arsitektur Aplikasi Web}
+
+Tabel~\ref{tab:perbandingan_framework} membandingkan beberapa pendekatan arsitektur yang relevan untuk pengembangan sistem peringatan dini.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Perbandingan arsitektur aplikasi web}
+    \label{tab:perbandingan_framework}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{|l|l|c|c|p{4cm}|}
+        \hline
+        \textbf{Arsitektur} & \textbf{Bahasa} & \textbf{SSR} & \textbf{Real-time} & \textbf{Catatan} \\
+        \hline
+        Next.js \textit{fullstack} & TypeScript dan JS & Ya      & Ya (SSE)      & Backend dan Frontend satu proses \\
+        \hline
+        Hono dan Next.js terpisah  & TypeScript dan JS & Ya      & Ya (SSE/WS)    & Backend dan Frontend independen \\
+        \hline
+        Django dan React           & Python dan JS   & Parsial & Ya (WS)        & Dua proses, dua bahasa \\
+        \hline
+        FastAPI dan React          & Python dan JS   & Tidak   & Ya (SSE)       & Dua proses, dua bahasa \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Arsitektur Hono dan Next.js yang terpisah dipilih karena memisahkan tanggung jawab \textit{backend} dan \textit{frontend} ke dalam kontainer Docker terpisah sehingga setiap layanan dapat diskalakan, diperbarui, dan dihidupkan ulang secara independen. Penggunaan satu bahasa (TypeScript) di kedua sisi mengurangi kompleksitas integrasi dan mempercepat siklus pengembangan. Hono dipilih sebagai \textit{backend} karena ringan dan sesuai untuk API, sementara Next.js dipilih sebagai \textit{frontend} karena dukungan SSR, ekosistem React, dan ketersediaan pustaka pendukung seperti Leaflet dan Web Push API.
+
+\subsection{Perbandingan Basis Data}
+
+Tabel~\ref{tab:perbandingan_db} membandingkan pilihan basis data yang relevan untuk sistem ini.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Perbandingan sistem manajemen basis data}
+    \label{tab:perbandingan_db}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{DBMS} & \textbf{Kontainer} & \textbf{Skalabilitas} & \textbf{Fitur Lanjutan} & \textbf{Tipe} \\
+        \hline
+        PostgreSQL  & Ya (Docker) & Tinggi    & Penuh (JSONB, FULLTEXT) & Relasional \\
+        \hline
+        MySQL       & Ya (Docker) & Tinggi    & Sedang                 & Relasional \\
+        \hline
+        \textbf{SQLite}      & \textbf{Tidak}       & \textbf{Rendah}    & \textbf{Cukup (JSON, FTS5)}               & \textbf{Relasional} \\
+        \hline
+        MongoDB     & Ya (Docker) & Tinggi    & Penuh                  & Dokumen \\
+        \hline
+    \end{tabular}
+\end{table}
+
+SQLite dipilih karena kesederhanaan \textit{deployment}, yaitu tidak memerlukan server basis data terpisah dan cukup berjalan sebagai berkas pada \textit{volume} Docker, serta kompatibilitas penuh dengan Drizzle ORM yang digunakan dalam sistem \cite{SQLiteDocs2024}. Meskipun SQLite tidak mendukung koneksi bersamaan sebanyak PostgreSQL atau MySQL, hal ini tidak menjadi masalah karena sistem ini memiliki satu proses \textit{backend} tunggal yang mengakses basis data. Dukungan SQLite terhadap ekstensi JSON dan FTS5 (\textit{Full-Text Search}) memberikan fleksibilitas untuk menyimpan dan mencari data semi-terstruktur seperti respons API BMKG.
+
+% Baris ini digunakan untuk membantu dalam melakukan sitasi
+% Karena diapit dengan comment, maka baris ini akan diabaikan
+% oleh compiler LaTeX.
+\begin{comment}
+\bibliography{daftar-pustaka}
+\end{comment}

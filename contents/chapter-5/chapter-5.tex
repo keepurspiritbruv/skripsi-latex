@@ -1,0 +1,44 @@
+%!TEX root = ./template-skripsi.tex
+%-------------------------------------------------------------------------------
+%                            	BAB V
+%               		KESIMPULAN DAN SARAN
+%-------------------------------------------------------------------------------
+
+\chapter{KESIMPULAN DAN SARAN}
+
+\section{Kesimpulan}
+	Berdasarkan hasil implementasi dan verifikasi fungsional yang telah dilakukan, sistem peringatan dini yang dikembangkan menunjukkan bahwa sumber informasi dan saluran diseminasi yang sebelumnya berjalan terpisah dapat dihubungkan dalam satu alur terintegrasi. Arsitektur berbasis \textit{microservice} dengan Docker Compose berhasil dirancang dan diimplementasikan dalam empat lapisan untuk menghubungkan pelaporan \textit{crowdsourced} berbasis LIK, data prakiraan BMKG, klasifikasi risiko otomatis, serta diseminasi peringatan melalui WhatsApp, aplikasi web, dan IoT. Verifikasi fungsional \textit{end-to-end} (TF-09) menunjukkan bahwa seluruh komponen berfungsi secara koheren dan alur berjalan otomatis tanpa intervensi manual.
+
+	Integrasi pengetahuan lokal ke dalam \textit{pipeline} klasifikasi risiko diwujudkan melalui pemanfaatan formalisasi LIK dari penelitian terdahulu~\cite{Fajrillah2026}. Formalisasi tersebut dioperasionalkan melalui pemetaan LIK ke kode terstruktur dengan aturan logika AND/OR, modul konversi observasi ke kode LIK, dan LIK Inference Engine berbasis komunitas pantai. Data BMKG diklasifikasikan berdasarkan ambang batas parameter cuaca, kemudian kedua sinyal digabungkan oleh Risk Fusion Engine menggunakan logika OR-2-sumber ($\textit{finalLevel} = \max(\textit{likLevel}, \textit{bmkgLevel})$). Hasil ini menunjukkan bahwa LIK yang bersifat kualitatif dan kontekstual dapat dihubungkan dengan klasifikasi risiko BMKG yang bersifat kuantitatif dan berbasis ambang batas.
+
+	Kesiapan fungsi \textit{pipeline} terlihat dari hasil verifikasi yang menunjukkan seluruh sembilan skenario berstatus Berhasil. Skenario yang terverifikasi mencakup penerimaan laporan melalui web dan WhatsApp, \textit{pipeline} LIK Inference dan Risk Fusion, diseminasi peringatan melalui web, WhatsApp, dan IoT, fungsionalitas PWA, serta integrasi \textit{end-to-end}. Skenario diseminasi melalui IoT (TF-07) berstatus Berhasil (Lokal) karena verifikasi dilakukan dalam lingkungan jaringan lokal. Dengan demikian, \textit{pipeline} telah berfungsi secara koheren pada seluruh aspek yang diverifikasi, dengan catatan bahwa saluran IoT memerlukan pengujian lanjutan pada lingkungan deployment VPS produksi.
+
+	Selain fungsi inti tersebut, mekanisme \textit{crowdsourcing} melalui komunikasi dua arah WhatsApp berhasil diimplementasikan sehingga nelayan dapat melaporkan kondisi cuaca dan menerima peringatan melalui satu platform yang sudah lazim digunakan. Integrasi dua arah ini mengisi celah yang teridentifikasi pada penelitian terdahulu yang umumnya memanfaatkan WhatsApp hanya sebagai saluran keluaran satu arah~\cite{ZurichMalawi2023,Baihaky2025}.
+
+\section{Saran}
+	Berdasarkan keterbatasan yang teridentifikasi selama pelaksanaan penelitian serta hasil verifikasi fungsional yang telah diperoleh, beberapa saran untuk pengembangan berikutnya dirumuskan sebagai berikut:
+
+	\begin{enumerate}
+		\item Deployment saluran IoT ke lingkungan VPS produksi menjadi prioritas pada pengembangan berikutnya agar aktuator peringatan auditori berbasis ESP32 dan \textit{active buzzer} dapat diuji dalam konfigurasi jaringan yang sesungguhnya dan menjadi dasar integrasi lanjutan dengan toa masjid atau pengeras suara komunitas sebagai bagian integral dari sistem peringatan dini terintegrasi.
+
+		\item Pengukuran latensi secara kuantitatif perlu dilakukan pada setiap saluran komunikasi dengan pengulangan yang memadai untuk memperoleh data statistik yang representatif, sebagaimana ditekankan oleh penelitian~\cite{Cooper2024,Kokorsch2026} mengenai pentingnya kecepatan dan kejelasan peringatan.
+
+		\item Evaluasi kualitas fusi secara kuantitatif perlu dilakukan dengan mengumpulkan data peringatan BMKG aktif selama periode pengamatan yang memadai dan membandingkannya dengan hasil LIK Inference Engine untuk mengukur konsistensi secara numerik.
+
+		\item Uji kebergunaan dengan melibatkan nelayan sebagai pengguna akhir perlu dilakukan untuk mengevaluasi kemudahan pelaporan, kejelasan pesan peringatan, dan kesesuaian rekomendasi tindakan dengan praktik di lapangan~\cite{Jamal2026,Yadav2026}.
+
+		\item Perluasan katalog LIK dengan studi lapangan lanjutan diperlukan untuk memperkuat basis pengetahuan komunitas dan meningkatkan representativitas tanda lokal terhadap keragaman kondisi cuaca~\cite{Rokhideh2026}.
+
+		\item Pengujian beban nyata perlu dilakukan untuk mengidentifikasi potensi \textit{bottleneck} pada antrian pesan Redis, kapasitas \textit{webhook} WhatsApp, serta performa LIK Inference Engine ketika menerima volume laporan yang tinggi secara simultan.
+
+		\item Penerapan instrumen evaluasi penerimaan teknologi seperti \textit{Technology Acceptance Model} (TAM) atau \textit{System Usability Scale} (SUS) diperlukan untuk mengukur persepsi kegunaan, kemudahan penggunaan, dan niat penggunaan secara kuantitatif~\cite{Riama2021}.
+
+		\item Integrasi sistem yang dikembangkan dengan kerangka EWS nasional perlu diupayakan agar data \textit{crowdsourced} dari nelayan dan hasil klasifikasi risiko otomatis dapat melengkapi data resmi, sebagaimana diamanatkan BNPB melalui Peraturan Nomor 2 Tahun 2024~\cite{BNPB2024Peraturan,Rokhideh2026}.
+	\end{enumerate}
+
+% Baris ini digunakan untuk membantu dalam melakukan sitasi
+% Karena diapit dengan comment, maka baris ini akan diabaikan
+% oleh compiler LaTeX.
+\begin{comment}
+\bibliography{daftar-pustaka}
+\end{comment}
