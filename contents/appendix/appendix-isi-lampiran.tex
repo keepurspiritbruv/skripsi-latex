@@ -1,5 +1,3 @@
-\chapter*{LAMPIRAN}
-
 \section{Spesifikasi Teknis Sistem}
 
 Lampiran ini menyajikan spesifikasi teknis lengkap sistem peringatan dini terintegrasi yang tidak ditayangkan pada bagian utama skripsi.
@@ -215,27 +213,184 @@ Tabel~\ref{tab:lamp_threshold_full} menyajikan aturan \textit{threshold labeling
 	\end{tabular}
 \end{table}
 
-\section{Hasil Verifikasi Data Abnormal}
+\section{Hasil Skenario Testing Fungsional}
 
-Lampiran ini menyajikan tangkapan layar hasil verifikasi ketahanan sistem terhadap data abnormal (TF-10, TF-11, dan TF-12). Pengujian dilakukan pada lingkungan lokal menggunakan perintah \texttt{curl} terhadap \textit{endpoint} API sistem.
+Lampiran ini menyajikan tangkapan layar hasil pengujian terhadap dua belas skenario testing fungsional (TF-01 hingga TF-12). Pengujian dilakukan pada lingkungan terkontrol menggunakan \textit{browser}, perintah \texttt{curl}, dan perangkat yang terhubung ke sistem.
 
-\begin{figure}[htbp]
+\subsection{TF-01: Penerimaan Laporan melalui Web}
+
+Tangkapan layar berikut menunjukkan alur pengiriman laporan kondisi cuaca melalui formulir pelaporan pada aplikasi web samudraapp.id.
+
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}{0.3\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{gambar/tf01-lapor-web-buka-formulir.png}
+		\caption{Membuka halaman formulir}
+		\label{fig:tf01a}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}{0.3\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{gambar/tf01-lapor-web-pilih-pantai.png}
+		\caption{Memilih lokasi pantai}
+		\label{fig:tf01b}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}{0.3\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{gambar/tf01-lapor-web-kondisi-cuaca.png}
+		\caption{Memilih kondisi cuaca}
+		\label{fig:tf01c}
+	\end{subfigure}
+	\caption{Hasil pengujian TF-01 (bagian 1): Alur formulir pelaporan---membuka halaman, memilih pantai, dan memilih kondisi cuaca.}
+	\label{fig:tf01-1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}{0.3\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{gambar/tf01-lapor-web-pilih-observasi.png}
+		\caption{Memilih observasi tanda LIK}
+		\label{fig:tf01d}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}{0.3\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{gambar/tf01-lapor-web-deskripsi.png}
+		\caption{Menambahkan deskripsi laporan}
+		\label{fig:tf01e}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}{0.3\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{gambar/tf01-lapor-web-berhasil.png}
+		\caption{Laporan berhasil terkirim}
+		\label{fig:tf01f}
+	\end{subfigure}
+	\caption{Hasil pengujian TF-01 (bagian 2): Alur formulir pelaporan---memilih observasi LIK, menambahkan deskripsi, dan konfirmasi laporan terkirim.}
+	\label{fig:tf01-2}
+\end{figure}
+
+\subsection{TF-02: Penerimaan Laporan melalui WhatsApp}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\textwidth]{gambar/tf02-wa-lapor-konfirmasi.png}
+	\caption{Hasil pengujian TF-02: Nelayan mengirimkan pesan perintah \texttt{!lapor} melalui WhatsApp, diterima oleh OpenClaw Bridge, diteruskan ke \textit{webhook} \texttt{/api/openclaw/webhook}, diproses oleh \textit{command parser}, dan sistem mengembalikan konfirmasi penerimaan laporan.}
+	\label{fig:tf02}
+\end{figure}
+
+\subsection{TF-03: \textit{Pipeline} LIK Inference Engine}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\textwidth]{gambar/tf03-lik-inference-hasil.png}
+	\caption{Hasil pengujian TF-03: Layanan FastAPI LIK Inference Engine menghasilkan klasifikasi risiko berbasis kode LIK dengan \textit{triggered\_lik\_codes}, tingkat eskalasi, dan rekomendasi aksi yang sesuai.}
+	\label{fig:tf03}
+\end{figure}
+
+\subsection{TF-04: \textit{Pipeline} Risk Fusion Engine}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\textwidth]{gambar/tf04-risk-fusion-hasil1.png}
+	\caption{Hasil pengujian TF-04: Risk Fusion Engine melakukan fusi keputusan antara hasil LIK Inference dan risiko BMKG menggunakan logika OR-2-sumber.}
+	\label{fig:tf04a}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\textwidth]{gambar/tf04-risk-fusion-hasil2.png}
+	\caption{Hasil pengujian TF-04: Hasil fusi risiko mencatat tingkat risiko akhir, \textit{agreement}, \textit{activeSources}, dan \textit{notes} pada tabel riskFusionResults.}
+	\label{fig:tf04b}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\textwidth]{gambar/tf04-risk-fusion-queue.png}
+	\caption{Hasil pengujian TF-04: Antrian fusi risiko pada Redis Streams sebelum didistribusikan ke saluran keluaran.}
+	\label{fig:tf04c}
+\end{figure}
+
+\subsection{TF-05: Diseminasi Peringatan melalui Aplikasi Web}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.38\textwidth]{gambar/tf05-dashboard-alert.png}
+	\caption{Hasil pengujian TF-05: Dasbor peringatan menampilkan peringatan aktif melalui SSE secara \textit{real-time} dan tersedia pada \textit{endpoint} GET /api/alerts.}
+	\label{fig:tf05}
+\end{figure}
+
+\subsection{TF-06: Diseminasi Peringatan melalui WhatsApp}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\textwidth]{gambar/tf06-wa-alert-format.png}
+	\caption{Hasil pengujian TF-06: Pesan peringatan diterbitkan oleh \textit{backend} ke Redis Stream dan dikirimkan ke WhatsApp melalui OpenClaw Bridge dengan format yang mencakup lokasi pantai, tingkat risiko, dan rekomendasi tindakan.}
+	\label{fig:tf06a}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\textwidth]{gambar/tf06-wa-alert-terkirim.png}
+	\caption{Hasil pengujian TF-06: Pesan peringatan terkirim ke WhatsApp penerima di Pantai Samas dengan status Waspada.}
+	\label{fig:tf06b}
+\end{figure}
+
+\subsection{TF-07: Diseminasi Peringatan melalui IoT}
+
+Pengujian diseminasi peringatan melalui saluran IoT dilakukan dalam lingkungan jaringan lokal menggunakan ESP32 Dev Module dan \textit{active buzzer} sebagai aktuator peringatan auditori. Pengujian mencakup publikasi pesan ke topik MQTT pada \textit{broker} Mosquitto, penerimaan pesan oleh perangkat ESP32, dan aktivasi \textit{active buzzer} untuk tingkat risiko Siaga dan Ekstrem.
+
+\subsection{TF-08: Fungsionalitas PWA}
+
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}{0.28\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{gambar/tf08-pwa-smartphone.jpeg}
+		\caption{Aplikasi diinstal pada smartphone}
+		\label{fig:tf08a}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}{0.28\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{gambar/tf08-pwa-homescreen-icon.jpeg}
+		\caption{Ikon aplikasi di homescreen}
+		\label{fig:tf08b}
+	\end{subfigure}
+	\caption{Hasil pengujian TF-08: Aplikasi web berhasil diinstal sebagai PWA pada perangkat \textit{smartphone} dan ikon muncul pada \textit{homescreen}.}
+	\label{fig:tf08}
+\end{figure}
+
+\subsection{TF-09: Integrasi \textit{End-to-End}}
+
+Pengujian integrasi \textit{end-to-end} menunjukkan bahwa alur lengkap dari pengiriman laporan oleh nelayan, pemicu \textit{pipeline} klasifikasi risiko (LIK Inference Engine dan Risk Fusion Engine), hingga distribusi peringatan ke saluran web, WhatsApp, dan IoT berjalan secara otomatis tanpa intervensi manual. Hasil pengujian end-to-end ditunjukkan melalui keterhubungan tangkapan layar skenario TF-01 hingga TF-07 yang membentuk satu alur terintegrasi.
+
+\subsection{TF-10: Data Tidak Lengkap}
+
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.90\textwidth]{gambar/tf10.png}
-	\caption{Hasil verifikasi TF-10: Penanganan data tidak lengkap. Sistem menolak lima variasi masukan tidak lengkap dengan kode 400 disertai pesan kesalahan deskriptif.}
+	\caption{Hasil pengujian TF-10: Penanganan data tidak lengkap. Sistem menolak lima variasi masukan tidak lengkap dengan kode 400 disertai pesan kesalahan deskriptif.}
 	\label{fig:tf10}
 \end{figure}
 
-\begin{figure}[htbp]
+\subsection{TF-11: Data Tidak Konsisten atau Tidak Akurat}
+
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.90\textwidth]{gambar/tf11.png}
-	\caption{Hasil verifikasi TF-11: Penanganan data tidak konsisten atau tidak akurat. Sistem menolak lima variasi masukan tidak valid dengan kode 400 disertai pesan yang menyebutkan format atau nilai yang diharapkan.}
+	\caption{Hasil pengujian TF-11: Penanganan data tidak konsisten atau tidak akurat. Sistem menolak lima variasi masukan tidak valid dengan kode 400 disertai pesan yang menyebutkan format atau nilai yang diharapkan.}
 	\label{fig:tf11}
 \end{figure}
 
-\begin{figure}[htbp]
+\subsection{TF-12: Sumber Eksternal Tidak Tersedia}
+
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.90\textwidth]{gambar/tf12.png}
-	\caption{Hasil verifikasi TF-12: Penanganan kegagalan layanan eksternal. Saat layanan ML dihentikan, sistem mengembalikan kode 500 tanpa \textit{crash}; setelah layanan ML dinyalakan kembali, sistem pulih dan laporan baru diproses secara normal.}
+	\caption{Hasil pengujian TF-12: Penanganan kegagalan layanan eksternal. Saat layanan LIK Inference dihentikan, sistem mengembalikan kode 500 tanpa \textit{crash}; setelah layanan LIK Inference dinyalakan kembali, sistem pulih dan laporan baru diproses secara normal.}
 	\label{fig:tf12}
 \end{figure}

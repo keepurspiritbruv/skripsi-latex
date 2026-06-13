@@ -10,7 +10,7 @@
 	Alat dan bahan yang digunakan pada penelitian ini terbagi atas perangkat keras dan perangkat lunak.
 
 	\subsection{Perangkat Keras}
-		Perangkat keras yang digunakan dalam pengembangan dan pengujian sistem peringatan dini terintegrasi meliputi komponen untuk pengembangan aplikasi, server, serta perangkat pengujian antarmuka pengguna. Saluran IoT pada penelitian ini telah diimplementasikan dan diverifikasi fungsional secara lokal sebagai aktuator peringatan auditori.
+		Perangkat keras yang digunakan dalam pengembangan dan pengujian sistem peringatan dini terintegrasi meliputi komponen untuk pengembangan aplikasi, server, serta perangkat pengujian antarmuka pengguna. Saluran IoT pada penelitian ini telah diimplementasikan dan diuji secara fungsional sebagai aktuator peringatan auditori.
 
 		\vspace{-0.5cm}
 
@@ -20,7 +20,7 @@
 			\item Laptop dengan prosesor AMD Ryzen 7 8845HS, RAM 16 GB, dan penyimpanan SSD 512 GB (satu unit),
 			\item VPS (\textit{Virtual Private Server}) dengan sistem operasi Linux, RAM 2 GB, dan koneksi internet publik (satu unit), digunakan untuk menjalankan kontainer Docker utama (\textit{backend}, \textit{frontend}, Redis, OpenClaw, dan layanan pendukung),
 			\item \textit{Smartphone} Android (satu unit), digunakan untuk pengujian saluran WhatsApp dan akses aplikasi web,
-			\item ESP32 Dev Module (satu unit) dan \textit{active buzzer} (satu unit), digunakan sebagai aktuator peringatan auditori pada saluran IoT. \textit{Active buzzer} berperan sebagai representasi skala laboratorium dari toa masjid atau pengeras suara komunitas pada penerapan lapangan. Komponen ini telah diimplementasikan dan diverifikasi fungsional dalam lingkungan jaringan lokal.
+			\item ESP32 Dev Module (satu unit) dan \textit{active buzzer} (satu unit), digunakan sebagai aktuator peringatan auditori pada saluran IoT. \textit{Active buzzer} berperan sebagai representasi skala laboratorium dari toa masjid atau pengeras suara komunitas pada penerapan lapangan. Komponen ini telah diimplementasikan dan diuji secara fungsional dalam lingkungan jaringan lokal.
 		\end{singlespace}
 		\end{enumerate}
 
@@ -46,7 +46,7 @@
 			\item \textit{Traefik} versi 3.x, \textit{reverse proxy} untuk rute lalu lintas HTTP berdasarkan nama domain,
 			\item \textit{Leaflet} versi 1.9.4, pustaka peta interaktif sumber terbuka untuk visualisasi lokasi pantai,
 			\item \textit{Tailwind CSS} versi 4, pustaka utilitas CSS untuk pembuatan antarmuka pengguna yang responsif,
-			\item \textit{Postman} atau \textit{cURL}, alat pengujian API untuk verifikasi \textit{endpoint},
+			\item \textit{Postman} atau \textit{cURL}, alat pengujian API untuk pengujian \textit{endpoint},
 			\item \textit{Visual Studio Code}, editor teks sebagai lingkungan pengembangan utama.
 		\end{singlespace}
 		\end{enumerate}
@@ -115,7 +115,7 @@
 
 		LIK Inference Engine merupakan komponen yang menerjemahkan laporan nelayan berbasis LIK menjadi tingkat risiko awal melalui pencocokan kode LIK terformalisasi, filter tanda terpercaya, dan evaluasi relasi logika AND/OR. Alur kerja LIK Inference Engine ditunjukkan pada Gambar~\ref{fig:flow_lik_inference}.
 
-		\begin{figure}[htbp]
+		\begin{figure}[H]
 			\centering
 			\includegraphics[width=0.85\textwidth]{gambar/diagramLIKInference.png}
 			\caption{Diagram alur LIK Inference Engine.}
@@ -219,7 +219,7 @@
 
 		Spesifikasi \textit{endpoint} API yang ditangani oleh \textit{backend} Hono+Bun disajikan pada Tabel~\ref{tab:api_endpoints}.
 
-		\begin{table}[htbp]
+		\begin{table}[H]
 			\centering
 			\caption{Spesifikasi \textit{endpoint} API sistem peringatan dini}
 			\label{tab:api_endpoints}
@@ -285,7 +285,7 @@
 
 		Alur data masukan dari pelaporan masyarakat hingga \textit{pipeline} klasifikasi risiko ditampilkan pada Gambar~\ref{fig:alur_data}.
 
-		\begin{figure}[htbp]
+		\begin{figure}[H]
 			\centering
 			\includegraphics[width=0.95\textwidth]{gambar/data_arus_masukan.png}
 			\caption{Diagram alur data arus masukan: pelaporan masyarakat ke \textit{pipeline} klasifikasi risiko.}
@@ -296,7 +296,7 @@
 
 		Alur pemrosesan pesan WhatsApp dari penerimaan hingga penyimpanan ke basis data ditunjukkan pada Gambar~\ref{fig:flow_whatsapp_parsing}.
 
-		\begin{figure}[htbp]
+		\begin{figure}[H]
 			\centering
 			\includegraphics[width=0.85\textwidth]{gambar/alur pemrosesan pesan whatsapp masuk.png}
 			\caption{Diagram alur pemrosesan pesan WhatsApp masuk.}
@@ -322,9 +322,20 @@
 
 		Berdasarkan Tabel~\ref{tab:whatsapp_commands}, dua perintah WhatsApp didukung oleh sistem. Perintah !lapor digunakan untuk mengirimkan laporan kondisi lapangan dengan parameter terstruktur, sedangkan perintah !peringatan digunakan untuk memeriksa status peringatan aktif pada lokasi tertentu.
 
-		Alur data keluaran dari distribusi peringatan ke tiga saluran komunikasi ditampilkan pada Gambar~\ref{fig:alur_data_output}.
+		Interaksi antara aktor dan sistem peringatan dini terintegrasi ditampilkan pada Gambar~\ref{fig:usecase_diagram} dalam bentuk diagram \textit{use case}.
 
 		\begin{figure}[htbp]
+			\centering
+			\includegraphics[width=0.95\textwidth]{gambar/use_case_diagram_peringatan_dini.png}
+			\caption{Diagram \textit{use case} sistem peringatan dini terintegrasi.}
+			\label{fig:usecase_diagram}
+		\end{figure}
+
+		Berdasarkan Gambar~\ref{fig:usecase_diagram}, dua aktor utama berinteraksi dengan sistem. Nelayan melalui aplikasi web dapat mengirimkan laporan kondisi cuaca, melihat dasbor peringatan, mengakses peta interaktif, dan melihat katalog LIK. Nelayan melalui WhatsApp dapat mengirimkan laporan kondisi melalui perintah !lapor dan memeriksa status peringatan aktif melalui perintah !peringatan. Pengiriman laporan dari kedua saluran masukan secara otomatis memicu proses klasifikasi risiko yang memanfaatkan data BMKG Open Data API sebagai sumber informasi resmi. Hasil fusi risiko LIK-BMKG kemudian didistribusikan ke seluruh saluran keluaran, termasuk perangkat ESP32 sebagai aktuator peringatan auditori yang merepresentasikan toa masjid atau pengeras suara komunitas.
+
+		Alur data keluaran dari distribusi peringatan ke tiga saluran komunikasi ditampilkan pada Gambar~\ref{fig:alur_data_output}.
+
+		\begin{figure}[H]
 			\centering
 			% Mermaid source: gambar/data_aurus_keluaran.mmd
 			\resizebox{0.62\textwidth}{!}{\input{gambar/data_aurus_keluaran.tex}}
@@ -355,7 +366,7 @@
 			\label{fig:flow_mqtt_alert}
 		\end{figure}
 
-		Berdasarkan Gambar~\ref{fig:flow_mqtt_alert}, hasil Risk Fusion Engine yang memenuhi ambang peringatan (tingkat Siaga atau Ekstrem) dipublikasikan oleh \textit{backend} ke topik MQTT pada \textit{broker} Mosquitto. Perangkat ESP32 Dev Module yang berlangganan ke topik tersebut menerima pesan dan mengaktifkan \textit{active buzzer} sebagai aktuator peringatan auditori. Verifikasi fungsional saluran ini dilakukan dalam lingkungan jaringan lokal.
+		Berdasarkan Gambar~\ref{fig:flow_mqtt_alert}, hasil Risk Fusion Engine yang memenuhi ambang peringatan (tingkat Siaga atau Ekstrem) dipublikasikan oleh \textit{backend} ke topik MQTT pada \textit{broker} Mosquitto. Perangkat ESP32 Dev Module yang berlangganan ke topik tersebut menerima pesan dan mengaktifkan \textit{active buzzer} sebagai aktuator peringatan auditori. Pengujian fungsional saluran ini dilakukan dalam lingkungan jaringan lokal.
 
 		\textit{Pipeline} peringatan lengkap dari penerimaan laporan hingga distribusi multisaluran ditampilkan pada Gambar~\ref{fig:pipeline_alert}.
 
@@ -370,7 +381,7 @@
 		Berdasarkan Gambar~\ref{fig:pipeline_alert}, \textit{pipeline} dimulai dari penerimaan laporan melalui dua saluran masukan (web dan WhatsApp), dilanjutkan dengan klasifikasi risiko oleh LIK Inference Engine dan Risk Fusion Engine, dan diakhiri dengan diseminasi peringatan ke tiga saluran keluaran (web, WhatsApp, IoT). \textit{Pipeline} ini berjalan secara otomatis tanpa intervensi manual setelah laporan masuk, sehingga seluruh mata rantai dari observasi lapangan hingga penerimaan peringatan oleh masyarakat terhubung dalam satu alur terintegrasi.
 
 \section{Alur Penelitian}
-	Alur penelitian mengikuti pendekatan \textit{Research and Development} (R\&D) yang terdiri atas beberapa tahapan sekuensial. Tahap pertama adalah studi literatur yang mencakup kajian terhadap sistem peringatan dini, integrasi saluran komunikasi, dan pengetahuan lokal nelayan. Tahap kedua adalah integrasi formalisasi pengetahuan lokal yang bersumber dari penelitian~\cite{Fajrillah2026} ke dalam \textit{pipeline} klasifikasi risiko sistem. Tahap ketiga adalah perancangan arsitektur sistem terdistribusi yang mencakup desain basis data, \textit{endpoint} API, LIK Inference Engine, Risk Fusion Engine, dan integrasi saluran komunikasi. Tahap keempat adalah implementasi dan pengembangan sistem menggunakan Hono, Next.js, Drizzle, FastAPI, OpenClaw, Mosquitto MQTT sebagai saluran IoT, serta firmware ESP32. Tahap kelima adalah verifikasi fungsional sistem yang mencakup pengujian penerimaan laporan, \textit{pipeline} klasifikasi risiko, diseminasi peringatan pada seluruh saluran (web, WhatsApp, dan IoT), serta verifikasi fungsionalitas IoT dalam lingkungan jaringan lokal. Tahap keenam adalah analisis hasil dan penulisan skripsi.
+	Alur penelitian mengikuti pendekatan \textit{Research and Development} (R\&D) yang terdiri atas beberapa tahapan sekuensial. Tahap pertama adalah studi literatur yang mencakup kajian terhadap sistem peringatan dini, integrasi saluran komunikasi, dan pengetahuan lokal nelayan. Tahap kedua adalah integrasi formalisasi pengetahuan lokal yang bersumber dari penelitian~\cite{Fajrillah2026} ke dalam \textit{pipeline} klasifikasi risiko sistem. Tahap ketiga adalah perancangan arsitektur sistem terdistribusi yang mencakup desain basis data, \textit{endpoint} API, LIK Inference Engine, Risk Fusion Engine, dan integrasi saluran komunikasi. Tahap keempat adalah implementasi dan pengembangan sistem menggunakan Hono, Next.js, Drizzle, FastAPI, OpenClaw, Mosquitto MQTT sebagai saluran IoT, serta firmware ESP32. Tahap kelima adalah skenario testing fungsional sistem yang mencakup pengujian penerimaan laporan, \textit{pipeline} klasifikasi risiko, diseminasi peringatan pada seluruh saluran (web, WhatsApp, dan IoT), serta pengujian fungsionalitas IoT dalam lingkungan jaringan lokal. Tahap keenam adalah analisis hasil dan penulisan skripsi.
 
 \section{Tahapan Pelaksanaan}
 
@@ -410,20 +421,20 @@
 		\end{singlespace}
 		\end{enumerate}
 
-	\subsection{Tahap 5: Verifikasi Fungsional Sistem}
-		Verifikasi fungsional dilakukan untuk memastikan bahwa setiap komponen dan alur data pada sistem peringatan dini berfungsi sesuai spesifikasi yang dirancang. Pengujian mencakup tiga aspek utama: penerimaan laporan melalui saluran masukan, \textit{pipeline} klasifikasi risiko, dan diseminasi peringatan melalui saluran keluaran. Selain itu, dilakukan verifikasi terhadap fungsionalitas PWA dan integrasi \textit{end-to-end} pada komponen aplikasi. Detail skenario verifikasi diuraikan pada Subbab~\ref{subsec:skenario_pengujian}.
+	\subsection{Tahap 5: Skenario Testing Fungsional Sistem}
+		Skenario testing fungsional dilakukan untuk memastikan bahwa setiap komponen dan alur data pada sistem peringatan dini berfungsi sesuai spesifikasi yang dirancang. Pengujian mencakup tiga aspek utama: penerimaan laporan melalui saluran masukan, \textit{pipeline} klasifikasi risiko, dan diseminasi peringatan melalui saluran keluaran. Selain itu, dilakukan pengujian terhadap fungsionalitas PWA dan integrasi \textit{end-to-end} pada komponen aplikasi. Detail skenario pengujian diuraikan pada Subbab~\ref{subsec:skenario_pengujian}.
 
 	\subsection{Tahap 6: Analisis Hasil dan Penulisan Skripsi}
-		Hasil verifikasi fungsional dianalisis berdasarkan kriteria kelulusan setiap skenario pengujian. Setiap skenario dinilai lulus apabila seluruh langkah verifikasi menghasilkan keluaran yang sesuai dengan spesifikasi. Hasil analisis disajikan dalam BAB IV, sedangkan kesimpulan dan saran dirangkum dalam BAB V.
+		Hasil skenario testing fungsional dianalisis berdasarkan kriteria kelulusan setiap skenario pengujian. Setiap skenario dinilai lulus apabila seluruh langkah pengujian menghasilkan keluaran yang sesuai dengan spesifikasi. Hasil analisis disajikan dalam BAB IV, sedangkan kesimpulan dan saran dirangkum dalam BAB V.
 
 \section{Skenario Pengujian}
 \label{subsec:skenario_pengujian}
 
-	Pengujian bertujuan untuk memverifikasi fungsionalitas setiap komponen dan alur data pada sistem peringatan dini terintegrasi. Verifikasi dilakukan dengan memastikan bahwa setiap masukan menghasilkan keluaran yang sesuai dengan spesifikasi desain, baik pada arus masukan, \textit{pipeline} klasifikasi risiko, maupun arus keluaran.
+	Pengujian bertujuan untuk menguji fungsionalitas setiap komponen dan alur data pada sistem peringatan dini terintegrasi. Pengujian dilakukan dengan memastikan bahwa setiap masukan menghasilkan keluaran yang sesuai dengan spesifikasi desain, baik pada arus masukan, \textit{pipeline} klasifikasi risiko, maupun arus keluaran.
 
-	\subsection{Kriteria Verifikasi}
+	\subsection{Kriteria Pengujian}
 
-		Setiap skenario pengujian dievaluasi berdasarkan kriteria kelulusan yang telah ditentukan. Skenario dinyatakan lulus apabila seluruh langkah verifikasi menghasilkan keluaran yang sesuai dengan spesifikasi yang dirancang. Kriteria kelulusan meliputi:
+		Setiap skenario pengujian dievaluasi berdasarkan kriteria kelulusan yang telah ditentukan. Skenario dinyatakan lulus apabila seluruh langkah pengujian menghasilkan keluaran yang sesuai dengan spesifikasi yang dirancang. Kriteria kelulusan meliputi:
 
 		\begin{enumerate}[label=\arabic*.]
 		\begin{singlespace}
@@ -437,63 +448,63 @@
 		\end{singlespace}
 		\end{enumerate}
 
-	\subsection{Skenario Verifikasi Fungsional}
+	\subsection{Skenario Testing Fungsional}
 
-		Skenario verifikasi fungsional diuraikan pada Tabel~\ref{tab:skenario_verifikasi}.
+		Skenario testing fungsional diuraikan pada Tabel~\ref{tab:skenario_verifikasi}.
 
 		\begin{longtable}{|c|p{3cm}|>{\raggedright\arraybackslash}p{6.5cm}|}
-			\caption{Skenario verifikasi fungsional sistem peringatan dini}
+			\caption{Skenario testing fungsional sistem peringatan dini}
 			\label{tab:skenario_verifikasi} \\
 			\hline
-			\textbf{Kode} & \textbf{Aspek} & \textbf{Prosedur Verifikasi} \\
+			\textbf{Kode} & \textbf{Aspek} & \textbf{Prosedur Pengujian} \\
 			\hline
 			\endfirsthead
 
 			\hline
-			\textbf{Kode} & \textbf{Aspek} & \textbf{Prosedur Verifikasi} \\
+			\textbf{Kode} & \textbf{Aspek} & \textbf{Prosedur Pengujian} \\
 			\hline
 			\endhead
 
-			TF-01 & Penerimaan laporan melalui web & Pengguna mengirimkan laporan kondisi cuaca melalui formulir pelaporan pada aplikasi web. Diverifikasi bahwa \textit{endpoint} GET /api/report/submit mengembalikan respons berhasil dan data tersimpan pada tabel reports. \\
+			TF-01 & Penerimaan laporan melalui web & Pengguna mengirimkan laporan kondisi cuaca melalui formulir pelaporan pada aplikasi web. Diuji bahwa \textit{endpoint} GET /api/report/submit mengembalikan respons berhasil dan data tersimpan pada tabel reports. \\
 			\hline
-			TF-02 & Penerimaan laporan melalui WhatsApp & Nelayan mengirimkan pesan perintah !lapor melalui WhatsApp. Diverifikasi bahwa pesan diterima oleh OpenClaw Bridge, diteruskan ke /api/openclaw/webhook, diproses dengan benar, dan data tersimpan pada tabel reports. \\
+			TF-02 & Penerimaan laporan melalui WhatsApp & Nelayan mengirimkan pesan perintah !lapor melalui WhatsApp. Diuji bahwa pesan diterima oleh OpenClaw Bridge, diteruskan ke /api/openclaw/webhook, diproses dengan benar, dan data tersimpan pada tabel reports. \\
 			\hline
-			TF-03 & \textit{Pipeline} klasifikasi risiko (LIK Inference Engine) & Setelah laporan masuk, diverifikasi bahwa \textit{backend} mengirimkan data ke layanan FastAPI LIK, layanan menghasilkan inferensi berbasis LIK, hasil inferensi tersimpan pada tabel likInferences dengan tingkat risiko yang valid. \\
+			TF-03 & \textit{Pipeline} klasifikasi risiko (LIK Inference Engine) & Setelah laporan masuk, diuji bahwa \textit{backend} mengirimkan data ke layanan FastAPI LIK, layanan menghasilkan inferensi berbasis LIK, hasil inferensi tersimpan pada tabel likInferences dengan tingkat risiko yang valid. \\
 			\hline
-			TF-04 & \textit{Pipeline} Risk Fusion & Setelah inferensi LIK dan \textit{snapshot} BMKG dihasilkan, diverifikasi bahwa sistem memetakan parameter cuaca BMKG ke kelas risiko, menghitung tingkat akhir dengan $\max(\textit{likLevel}, \textit{bmkgLevel})$, mencatat kesesuaian sumber, mencatat sumber aktif, dan menyimpan hasil pada tabel riskFusionResults. \\
+			TF-04 & \textit{Pipeline} Risk Fusion & Setelah inferensi LIK dan \textit{snapshot} BMKG dihasilkan, diuji bahwa sistem memetakan parameter cuaca BMKG ke kelas risiko, menghitung tingkat akhir dengan $\max(\textit{likLevel}, \textit{bmkgLevel})$, mencatat kesesuaian sumber, mencatat sumber aktif, dan menyimpan hasil pada tabel riskFusionResults. \\
 			\hline
-			TF-05 & Diseminasi peringatan melalui web & Ketika klasifikasi risiko mengindikasikan tingkat Waspada atau lebih tinggi, diverifikasi bahwa peringatan tersedia pada \textit{endpoint} GET /api/alerts, notifikasi terkirim melalui SSE ke \textit{browser} yang terhubung, dan \textit{push notification} terkirim melalui Web Push API. \\
+			TF-05 & Diseminasi peringatan melalui web & Ketika klasifikasi risiko mengindikasikan tingkat Waspada atau lebih tinggi, diuji bahwa peringatan tersedia pada \textit{endpoint} GET /api/alerts, notifikasi terkirim melalui SSE ke \textit{browser} yang terhubung, dan \textit{push notification} terkirim melalui Web Push API. \\
 			\hline
-			TF-06 & Diseminasi peringatan melalui WhatsApp & Ketika peringatan diterbitkan, diverifikasi bahwa \textit{backend} menerbitkan pesan ke Redis Stream openclaw:outbound, OpenClaw Bridge mengonsumsi pesan, dan pesan peringatan terkirim ke nomor WhatsApp penerima. \\
+			TF-06 & Diseminasi peringatan melalui WhatsApp & Ketika peringatan diterbitkan, diuji bahwa \textit{backend} menerbitkan pesan ke Redis Stream openclaw:outbound, OpenClaw Bridge mengonsumsi pesan, dan pesan peringatan terkirim ke nomor WhatsApp penerima. \\
 			\hline
-			TF-07 & Diseminasi peringatan melalui IoT & Ketika peringatan diterbitkan, diverifikasi bahwa \textit{backend} memublikasikan pesan ke topik MQTT yang sesuai (contoh: alert/pantai\_lampuuk) pada \textit{broker} Mosquitto dan perangkat ESP32 menerima pesan untuk memicu \textit{active buzzer} sebagai aktuator peringatan auditori. Verifikasi dilakukan dalam lingkungan jaringan lokal. \\
+			TF-07 & Diseminasi peringatan melalui IoT & Ketika peringatan diterbitkan, diuji bahwa \textit{backend} memublikasikan pesan ke topik MQTT yang sesuai (contoh: alert/pantai\_lampuuk) pada \textit{broker} Mosquitto dan perangkat ESP32 menerima pesan untuk memicu \textit{active buzzer} sebagai aktuator peringatan auditori. Pengujian dilakukan dalam lingkungan jaringan lokal. \\
 			\hline
-			TF-08 & Fungsionalitas PWA & Diverifikasi bahwa aplikasi web memenuhi kriteria \textit{installable} (memiliki \textit{manifest} valid dan ikon), \textit{service worker} terdaftar dan aktif, serta aplikasi dapat diinstal pada perangkat \textit{smartphone}. \\
+			TF-08 & Fungsionalitas PWA & Diuji bahwa aplikasi web memenuhi kriteria \textit{installable} (memiliki \textit{manifest} valid dan ikon), \textit{service worker} terdaftar dan aktif, serta aplikasi dapat diinstal pada perangkat \textit{smartphone}. \\
 			\hline
-			TF-09 & Integrasi \textit{end-to-end} aplikasi & Diverifikasi bahwa alur lengkap dari pengiriman laporan oleh nelayan, pemicu \textit{pipeline} klasifikasi risiko, fusi risiko LIK-BMKG, hingga distribusi peringatan ke saluran web, WhatsApp, dan IoT berjalan secara otomatis tanpa intervensi manual. Verifikasi saluran IoT dilakukan dalam lingkungan jaringan lokal. \\
+			TF-09 & Integrasi \textit{end-to-end} aplikasi & Diuji bahwa alur lengkap dari pengiriman laporan oleh nelayan, pemicu \textit{pipeline} klasifikasi risiko, fusi risiko LIK-BMKG, hingga distribusi peringatan ke saluran web, WhatsApp, dan IoT berjalan secara otomatis tanpa intervensi manual. Pengujian saluran IoT dilakukan dalam lingkungan jaringan lokal. \\
 			\hline
-			TF-10 & Data tidak lengkap & Diverifikasi bahwa sistem menolak laporan dengan data tidak lengkap dan mengembalikan kode respons 400 disertai pesan kesalahan deskriptif. Kasus uji mencakup: \textit{body} permintaan kosong pada POST /api/report, \textit{body} tanpa atribut \texttt{lik\_codes} atau \texttt{beach\_location}, permintaan GET /api/report/submit tanpa parameter kueri, serta \texttt{lik\_codes} berupa larik kosong. \\
+			TF-10 & Data tidak lengkap & Diuji bahwa sistem menolak laporan dengan data tidak lengkap dan mengembalikan kode respons 400 disertai pesan kesalahan deskriptif. Kasus uji mencakup: \textit{body} permintaan kosong pada POST /api/report, \textit{body} tanpa atribut \texttt{lik\_codes} atau \texttt{beach\_location}, permintaan GET /api/report/submit tanpa parameter kueri, serta \texttt{lik\_codes} berupa larik kosong. \\
 			\hline
-			TF-11 & Data tidak konsisten atau tidak akurat & Diverifikasi bahwa sistem memvalidasi kebenaran data masukan dan menolak data yang tidak valid dengan kode respons 400. Kasus uji mencakup: nama pantai di luar daftar yang diizinkan (ikan), \texttt{clientReportId} yang tidak memenuhi format UUID, \texttt{createdAtClient} bernilai negatif, serta kode LIK yang tidak dikenal pada \texttt{lik\_codes}. \\
+			TF-11 & Data tidak konsisten atau tidak akurat & Diuji bahwa sistem memvalidasi kebenaran data masukan dan menolak data yang tidak valid dengan kode respons 400. Kasus uji mencakup: nama pantai di luar daftar yang diizinkan (ikan), \texttt{clientReportId} yang tidak memenuhi format UUID, \texttt{createdAtClient} bernilai negatif, serta kode LIK yang tidak dikenal pada \texttt{lik\_codes}. \\
 			\hline
-			TF-12 & Sumber eksternal tidak tersedia & Diverifikasi bahwa sistem menangani kegagalan layanan eksternal secara terkendali (\textit{graceful degradation}). Pengujian dilakukan dengan menghentikan layanan ML (SHAP Model API) saat laporan mencapai ambang batas, kemudian memverifikasi bahwa sistem mengembalikan kode respons 500 tanpa mengalami \textit{crash}, tidak menyimpan data parsial pada basis data, dan pulih secara otomatis setelah layanan ML dinyalakan kembali. \\
+			TF-12 & Sumber eksternal tidak tersedia & Diuji bahwa sistem menangani kegagalan layanan eksternal secara terkendali (\textit{graceful degradation}). Pengujian dilakukan dengan menghentikan layanan LIK Inference Engine saat laporan mencapai ambang batas, kemudian memastikan bahwa sistem mengembalikan kode respons 500 tanpa mengalami \textit{crash}, tidak menyimpan data parsial pada basis data, dan pulih secara otomatis setelah layanan LIK Inference Engine dinyalakan kembali. \\
 			\hline
 		\end{longtable}
 
-		Tabel~\ref{tab:skenario_verifikasi} menunjukkan bahwa dua belas skenario verifikasi fungsional mencakup empat aspek utama: arus masukan laporan (TF-01 dan TF-02), \textit{pipeline} klasifikasi risiko (TF-03 dan TF-04), arus keluaran diseminasi peringatan (TF-05 hingga TF-07), ketahanan terhadap data abnormal (TF-10 hingga TF-12), serta fungsionalitas PWA (TF-08) dan integrasi \textit{end-to-end} aplikasi (TF-09). Cakupan ini memastikan bahwa seluruh komponen utama sistem peringatan dini terverifikasi fungsionalitasnya sesuai spesifikasi desain, termasuk penanganan kondisi data tidak lengkap, data tidak valid, dan kegagalan layanan eksternal, dengan catatan bahwa saluran IoT diverifikasi dalam lingkungan jaringan lokal.
+		Tabel~\ref{tab:skenario_verifikasi} menunjukkan bahwa dua belas skenario testing fungsional mencakup empat aspek utama: arus masukan laporan (TF-01 dan TF-02), \textit{pipeline} klasifikasi risiko (TF-03 dan TF-04), arus keluaran diseminasi peringatan (TF-05 hingga TF-07), ketahanan terhadap data abnormal (TF-10 hingga TF-12), serta fungsionalitas PWA (TF-08) dan integrasi \textit{end-to-end} aplikasi (TF-09). Cakupan ini memastikan bahwa seluruh komponen utama sistem peringatan dini teruji fungsionalitasnya sesuai spesifikasi desain, termasuk penanganan kondisi data tidak lengkap, data tidak valid, dan kegagalan layanan eksternal, dengan catatan bahwa saluran IoT diuji dalam lingkungan jaringan lokal.
 
 	\subsection{Lokasi dan Lingkungan Pengujian}
 
-		Lingkungan pengujian dan lokasi studi kasus yang digunakan dalam verifikasi fungsional sistem ditetapkan dalam lingkungan terkontrol dengan ketentuan:
+		Lingkungan pengujian dan lokasi studi kasus yang digunakan dalam skenario testing fungsional sistem ditetapkan dalam lingkungan terkontrol dengan ketentuan:
 
 		\begin{enumerate}[label=\arabic*.]
 		\begin{singlespace}
 		\itemsep0em
 			\item Server aplikasi berjalan pada VPS yang terhubung ke internet publik melalui domain samudraapp.id dan api.samudraapp.id,
-			\item Saluran IoT menggunakan topik MQTT pada \textit{broker} Mosquitto yang berjalan sebagai kontainer Docker, dengan perangkat ESP32 Dev Module terhubung melalui jaringan lokal untuk verifikasi fungsional aktuator peringatan auditori,
+			\item Saluran IoT menggunakan topik MQTT pada \textit{broker} Mosquitto yang berjalan sebagai kontainer Docker, dengan perangkat ESP32 Dev Module terhubung melalui jaringan lokal untuk pengujian fungsional aktuator peringatan auditori,
 			\item Pengujian WhatsApp dilakukan menggunakan akun OpenClaw yang terhubung ke nomor telepon pengujian,
 			\item Pengujian aplikasi web dilakukan menggunakan \textit{browser} Chrome pada \textit{smartphone} dan \textit{laptop},
-			\item Verifikasi dilakukan secara sekuensial untuk memastikan setiap skenario dapat diamati secara terpisah.
+			\item Pengujian dilakukan secara sekuensial untuk memastikan setiap skenario dapat diamati secara terpisah.
 		\end{singlespace}
 		\end{enumerate}
 
@@ -525,7 +536,7 @@
 		2                   & Integrasi formalisasi LIK ke \textit{pipeline} sistem      &                        &\cellcolor{gray}&\cellcolor{gray}&                        &                        &                         \\ \hline
 		3                   & Perancangan arsitektur sistem                    &                        &\cellcolor{gray}&                        &                        &                        &                         \\ \hline
 		4                   & Implementasi sistem                              &                        &                        &\cellcolor{gray}&\cellcolor{gray}&\cellcolor{gray}&                         \\ \hline
-		5                   & Verifikasi fungsional sistem                                 &                        &                        &                        &\cellcolor{gray}&\cellcolor{gray}&                         \\ \hline
+		5                   & Skenario Testing Fungsional Sistem                                 &                        &                        &                        &\cellcolor{gray}&\cellcolor{gray}&                         \\ \hline
 		6                   & Analisis hasil dan penulisan skripsi             &                        &                        &                        &                        &\cellcolor{gray}&\cellcolor{gray}\\ \hline
 		\end{tabular}
 		\end{table}

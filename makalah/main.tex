@@ -1,0 +1,259 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue]{hyperref}
+\usepackage{float}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Integration of Local Knowledge-Based Disaster Warning Services for Coastal Village Fishermen}
+
+\author{\IEEEauthorblockN{Dhimas Nurhanindya Putra}
+\IEEEauthorblockA{\textit{Universitas Gadjah Mada}\\
+dhimasnurhanindyaputra@mail.ugm.ac.id}
+\and
+\IEEEauthorblockN{Prof. Ir. Lukito Edi Nugroho,\\M.Sc., Ph.D.}
+\IEEEauthorblockA{\textit{Universitas Gadjah Mada}\\
+lukito@ugm.ac.id}
+\and
+\IEEEauthorblockN{Ir. Azkario Rizky Pratama,\\S.T., M.Eng., Ph.D.}
+\IEEEauthorblockA{\textit{Universitas Gadjah Mada}\\
+azkario@ugm.ac.id}
+}
+
+\maketitle
+
+\begin{abstract}
+Coastal fishermen in Indonesia face high disaster risk, with tsunami arrival times as short as 8--25 minutes in Aceh. However, early warning system (EWS) components, crowdsourced Local Indigenous Knowledge (LIK) reports, official BMKG meteorological data, and dissemination channels (WhatsApp, web, IoT), operate in isolation with no integrated pipeline. Prior work formalized LIK into a three-stage socio-technical framework but left the technical integration stage as future work. This paper presents an integrated EWS architecture that connects crowdsourced LIK-based reporting, BMKG forecast data, and automatic risk classification into a single pipeline from report intake to multi-channel alert dissemination. The architecture employs a microservice-based distributed system with six Docker containers, a rule-based LIK Inference Engine that maps ten formalized LIK signs to risk levels using AND/OR logic and community profiles, and a Risk Fusion Engine that combines LIK and BMKG signals using OR-2-source logic prioritized for safety-critical coastal contexts. Alerts are disseminated through three channels: a Progressive Web App with Server-Sent Events and Web Push API, WhatsApp via Redis Streams and OpenClaw Bridge, and IoT via MQTT to ESP32-based auditory actuators representing mosque loudspeakers. Functional verification across 12 test scenarios confirmed end-to-end pipeline coherence: all scenarios passed, including input validation, risk classification, multi-channel dissemination, and graceful degradation under external service failure. The IoT channel was verified in a local network environment. Results demonstrate that formalized indigenous knowledge can be operationalized within an automated EWS pipeline while preserving community trust contexts.
+\end{abstract}
+
+\begin{IEEEkeywords}
+early warning system, local indigenous knowledge, crowdsourcing, risk fusion, IoT, WhatsApp, microservice architecture
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Indonesia is among the world's most disaster-prone nations, situated at the convergence of the Indo-Australian, Eurasian, and Pacific tectonic plates~\cite{Subakti2007}. The National Disaster Management Agency (BNPB) recorded 5,400 disaster events throughout 2023~\cite{BNPB2023}. For coastal fishermen whose livelihoods are directly exposed to environmental hazards, the speed of warning dissemination is critical. In coastal Aceh, tsunami arrival times from the earthquake source to the shoreline range from only 8 to 25 minutes~\cite{Benazir2023}, making dissemination speed and reach across all community segments decisive for maritime safety.
+
+The Indonesian Agency for Meteorology, Climatology, and Geophysics (BMKG) provides official information through call centers, websites, social media, and the ``Info BMKG'' application~\cite{BMKG2026}. However, BMKG forecasts are regional and issued at fixed intervals, meaning they do not always reflect actual field conditions~\cite{Hermans2022}. Research has confirmed that integrating official meteorological information with local community knowledge improves evacuation decision quality compared to relying solely on forecast models~\cite{Takenouchi2020}.
+
+Coastal fishing communities have long practiced Local Indigenous Knowledge (LIK) about hazardous weather indicators, such as cloud patterns, marine animal behavior, and wind direction shifts~\cite{Berkes2012,Speranza2010}. This knowledge is observational and real-time, potentially bridging the gap between official forecasts and actual conditions. Fajrillah~\emph{et al.}~\cite{Fajrillah2026} empirically confirmed that LIK adoption among fishermen is universal (100\%), while ICT-based EWS adoption reaches only 70.8\%. Their work formalized LIK through a three-stage socio-technical integration framework: acquisition, validation, and integration. However, the technical implementation of the integration stage (Stage 3) was explicitly identified as future research.
+
+The existing EWS information landscape remains fragmented: local knowledge runs independently, BMKG information stands alone, and communication channels (WhatsApp, web applications, IoT devices) operate separately without an integrated data flow. Availability of official information channels does not guarantee that all fishermen receive the information. BPS data from 2024 shows that only 68.65\% of Indonesians own mobile phones and 72.78\% access the internet~\cite{BPS2025}. The United Nations Office for Disaster Risk Reduction (UNDRR) emphasizes that effective EWS must be end-to-end and people-centered so that hazard information reaches all affected groups~\cite{UNDRR2015sendai,UNDRR2017terminology}.
+
+WhatsApp is deeply embedded in Indonesian daily life~\cite{APJII2024} and can serve as both an input channel for automated field condition reporting~\cite{Kaviani2023} and an output channel for disseminating warnings to community groups without requiring recipients to install specialized applications~\cite{ZurichMalawi2023,Palen2016}. Web applications provide visual interfaces for reporting and monitoring, while IoT devices based on ESP32 modules with active buzzers function as auditory warning actuators for residents without digital devices~\cite{Shah2023,Koc2023}, representing mosque loudspeaker triggers in field deployment. Coastal communities have also utilized voice-based channels such as \emph{kentongan} (bamboo slit drums) and sirens as last-mile channels~\cite{Utariningsih2023,Riama2021}.
+
+Based on these gaps, this research designs an integrated EWS architecture that connects crowdsourced LIK-based reporting, BMKG forecast data, and automatic risk classification within a single pipeline from report intake to multi-channel warning dissemination via WhatsApp, web applications, and IoT. This work implements Stage 3 (integration) that was identified as future research by Fajrillah~\emph{et al.}~\cite{Fajrillah2026}. The pipeline performance is evaluated through functional verification of the end-to-end data flow and functional testing of each output channel.
+
+\section{Related Work}
+
+\subsection{Early Warning Systems and Local Knowledge Integration}
+
+EWS is defined as an integrated system encompassing hazard monitoring, forecasting, risk assessment, communication, and community preparedness to enable timely action before hazardous events occur~\cite{Krishna2024}. Kelman and Glantz~\cite{Kelman2014} emphasize that EWS is a social process in which technical components are embedded within their social context. The Sendai Framework for Disaster Risk Reduction 2015--2030 prioritizes expanding access to multi-hazard EWS as a global target~\cite{UNDRR2015sendai}.
+
+The integration of local and scientific knowledge in EWS has been identified as a critical factor for improving warning accuracy and community compliance~\cite{Hermans2022}. Research has shown that synergistic integration of official meteorological information and community information improves evacuation decision quality~\cite{Takenouchi2020}. Rokhideh~\emph{et al.}~\cite{Rokhideh2026} identified three key gaps in multi-hazard EWS implementation: the need for shared understanding of indicators, the need to mobilize informal community-based EWS into formal frameworks, and the need to foster inclusive collaboration integrating top-down and bottom-up approaches.
+
+Fajrillah~\emph{et al.}~\cite{Fajrillah2026} developed a socio-technical integration framework for fishermen's LIK through three stages: acquisition (gathering natural signs and interpretations from experienced fishermen through semi-structured interviews), validation (assessing trust and relevance via seven parameters including utilization, continuity, duration, frequency, accuracy, response, and combination), and integration (translating formalized LIK into EWS for decision-making). Their empirical findings showed a trust gap: 100\% LIK adoption versus 70.8\% ICT-based EWS adoption with only 60.4\% perceived benefit. The integration stage was explicitly left as future work, which this research implements.
+
+\subsection{Multi-Source Information Fusion}
+
+Information fusion in EWS combines signals from multiple sources to produce more actionable risk decisions. In the LIK--BMKG fusion context, several approaches have been explored: Dempster-Shafer evidence theory models uncertainty through Basic Probability Assignment but suffers from the ``one vote negative'' paradox when evidence conflicts~\cite{yan2021,xi2025}; fuzzy logic handles vagueness through membership functions but requires subjective membership design~\cite{daniello2023}; Bayesian networks enable probabilistic reasoning but require adequate prior probabilities and training data~\cite{ikegwu2026}. For coastal EWS contexts where missed warnings have far higher costs than false alarms, rule-based approaches using OR logic are more suitable, they are transparent, interpretable, and immediately actionable~\cite{guliyeva2026}.
+
+Prior EWS research has not simultaneously integrated LIK, BMKG data, and three dissemination channels in one architecture. IoT-based systems lack WhatsApp integration and LIK~\cite{Shah2023,Koc2023}, WhatsApp-based systems are one-directional and lack IoT and LIK~\cite{ZurichMalawi2023}, and web-based flood information systems lack two-way WhatsApp~\cite{Baihaky2025,Jeisa2025}. This research fills these gaps with a distributed architecture employing microservices, message queues, LIK Inference Engine, and Risk Fusion Engine.
+
+\section{System Architecture}
+
+\subsection{Architecture Overview}
+
+The EWS adopts a four-layer distributed microservice architecture deployed as six Docker containers coordinated via Docker Compose on a single VPS, with Traefik acting as a reverse proxy routing HTTPS traffic based on domain names (Fig.~\ref{fig:architecture}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{../gambar/diagram_arsitektur_sistem.png}
+\caption{Distributed EWS architecture with four-layer microservice design.}
+\label{fig:architecture}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Docker Container Components}
+\label{tab:containers}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Container} & \textbf{Technology} & \textbf{Function} \\
+\midrule
+redis        & Redis 7       & Message queue (Streams), cache \\
+lik-engine   & FastAPI/Python  & LIK risk classification \\
+backend      & Hono 4 + Bun 1 & REST API, pipeline coordination \\
+frontend     & Next.js 16    & PWA dashboard, reporting forms \\
+openclaw-bridge & Node.js    & WhatsApp message relay \\
+mosquitto    & Mosquitto 2   & MQTT broker for IoT \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The four layers comprise: (1) \textbf{User Layer}: browsers accessing the web PWA and smartphones interacting via WhatsApp; (2) \textbf{External Layer}: BMKG Open Data API, OpenClaw Gateway, IoT devices (ESP32 with active buzzer), and FastAPI LIK service; (3) \textbf{Application Layer}: all Docker containers with Traefik routing; (4) \textbf{Data Layer}: SQLite as an embedded database file (disaster.db) on a persistent Docker volume, accessed via Drizzle ORM with type-safe queries.
+
+The data model defines five relational tables reflecting the warning pipeline: \texttt{beaches} (5 monitored coastal locations), \texttt{reports} (crowdsourced field reports), \texttt{likInferences} (LIK inference results), \texttt{bmkgSnapshots} (BMKG weather snapshots), and \texttt{riskFusionResults} (fused risk decisions).
+
+\subsection{Use Case Diagram}
+
+The use case diagram (Fig.~\ref{fig:usecase}) illustrates interactions between two primary actors and the integrated EWS. Fishermen via the web application can submit weather condition reports, view the alert dashboard, access the interactive map, and browse the LIK catalog. Fishermen via WhatsApp can submit field condition reports using the \texttt{!lapor} command and check active warning status using \texttt{!peringatan}. Reports from both input channels automatically trigger the risk classification process, which utilizes BMKG Open Data API as a source of official meteorological information. The LIK-BMKG risk fusion results are then disseminated to all output channels, including the ESP32 device as an auditory warning actuator representing mosque loudspeakers or community public address systems.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{../gambar/use_case_diagram_peringatan_dini.png}
+\caption{Use case diagram of the integrated EWS.}
+\label{fig:usecase}
+\end{figure}
+
+\subsection{LIK Inference Engine}
+
+The LIK Inference Engine is a rule-based component that translates fishermen's reports into risk signals using the formalized LIK catalog from Fajrillah~\emph{et al.}~\cite{Fajrillah2026}. Inputs include LIK codes, beach location, report timestamp, and field condition descriptions. The inference process operates in three stages: (1) \textbf{trusted signs filter}: LIK codes are matched against ten trusted signs (WN-1 to WN-13) across four observation categories, clouds, sea, animals, and atmospheric indicators; (2) \textbf{AND/OR logic evaluation}: LIK signs with single sub-codes (e.g., WN-1: descending cloud clusters) are triggered by one matching observation, while combinatorial signs with AND relations (e.g., WN-6: rush flight AND loud calls) require all sub-codes to be satisfied simultaneously; (3) \textbf{community profile evaluation}: each beach has a community profile (Actionable for Lampuuk, Lhoknga, Ulee Lheue; Low Actionable for Depok, Samas) based on six factors, disaster interaction level, usage frequency, usage duration, LIK combination count, disaster experience count, and overall category. The profile influences risk level interpretation and action recommendations (Fig.~\ref{fig:likflow}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{../gambar/diagramLIKInference.png}
+\caption{LIK Inference Engine flow: trusted signs filter, AND/OR evaluation, and community profile integration.}
+\label{fig:likflow}
+\end{figure}
+
+\subsection{Risk Fusion Engine}
+
+The Risk Fusion Engine combines LIK and BMKG signals using OR-2-source logic (Fig.~\ref{fig:riskfusion}). The final risk level is computed as the maximum of both sources:
+
+\begin{equation}
+\textit{finalLevel} = \max(\textit{likLevel},\;\textit{bmkgLevel})\label{eq:fusion}
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{../gambar/flowriskfusion.png}
+\caption{Risk Fusion Engine: OR-2-source logic combining LIK and BMKG signals.}
+\label{fig:riskfusion}
+\end{figure}
+
+OR logic was selected because, in coastal fisheries safety, missed warnings (false negatives) are far more dangerous than false alarms. The engine produces a four-level risk classification: Normal (0), Waspada/Advisory (1), Siaga/Watch (2), and Ekstrem/Extreme (3). When $\textit{finalLevel} \geq 1$, alerts are dispatched to all channels simultaneously. The engine records source agreement, active sources, and decision notes for post-hoc auditability.
+
+The BMKG risk level is derived via threshold-based classification of four weather parameters: rainfall ($>$20/50/100~mm), wind speed ($>$20/35/50~km/h), relative humidity ($>$85/90/95\%), and cloud cover ($>$60/75/90\%), with the overall BMKG level being the maximum across all parameters.
+
+\subsection{Multi-Channel Dissemination}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{../gambar/pipeline_peringatan.png}
+\caption{Complete warning pipeline from report intake to multi-channel dissemination.}
+\label{fig:pipeline}
+\end{figure}
+
+The pipeline (Fig.~\ref{fig:pipeline}) operates automatically: when five or more reports accumulate for a beach within a 10-minute window, the classification pipeline executes without manual intervention.
+
+\textbf{Web PWA Channel.} The frontend is a Progressive Web App built with Next.js 16, providing three notification mechanisms: Server-Sent Events (SSE) for real-time dashboard updates, Web Push API for notifications even when the browser is closed, and REST polling via \texttt{GET /api/alerts} for on-demand access. The PWA is installable on smartphones without app stores, reducing adoption barriers.
+
+\textbf{WhatsApp Channel.} WhatsApp integration is bidirectional: fishermen submit reports using \texttt{!lapor [beach] [conditions]} and query active warnings using \texttt{!peringatan [beach]}. Messages are received by OpenClaw Gateway and forwarded to the backend via webhook. Outbound alerts are published to Redis Stream \texttt{openclaw:outbound}, consumed by the OpenClaw Bridge asynchronously, ensuring the pipeline remains responsive without blocking on WhatsApp delivery confirmation.
+
+\textbf{IoT Channel.} The IoT channel uses MQTT publish-subscribe protocol (Fig.~\ref{fig:mqtt}). The Mosquitto broker runs as a Docker container with port 1883 exposed. The backend publishes alert payloads to per-beach topics (e.g., \texttt{alert/pantai\_lampuuk}) with QoS level 1. ESP32 firmware subscribes to its designated topic, parses the JSON payload, applies a gating function (only Siaga and Ekstrem levels trigger the alarm), and activates the active buzzer with a configurable pulse pattern (180 ms on, 120 ms off) for the specified duration. The active buzzer serves as a laboratory-scale representation of mosque loudspeaker or community public address system triggers.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{../gambar/topology_pubsubmqtt.png}
+\caption{MQTT publish-subscribe topology for IoT warning dissemination.}
+\label{fig:mqtt}
+\end{figure}
+
+\section{Implementation and Verification Results}
+
+\subsection{Implementation}
+
+The system was deployed on a VPS with 2 GB RAM running Linux. Six Docker containers (Table~\ref{tab:containers}) run simultaneously on an internal Docker network. Traefik routes \texttt{samudraapp.id} to the frontend and \texttt{api.samudraapp.id} to the backend, both via HTTPS on port 443. All containers use \texttt{restart: unless-stopped} for automatic recovery.
+
+BMKG data integration maps five \texttt{adm4} administrative codes to five coastal locations: Lampuuk, Ulee Lheue, Lhoknga (Aceh Besar and Banda Aceh), and Depok, Samas (Bantul, Yogyakarta). Weather snapshots are fetched when reports arrive and stored in the \texttt{bmkgSnapshots} table. Risk classification uses 25 unsafe weather codes and wind speed thresholds.
+
+The LIK catalog (Table~\ref{tab:lik}) integrates ten formalized signs grouped into four observation categories.
+
+\begin{table}[htbp]
+\centering
+\caption{Integrated LIK Catalog}
+\label{tab:lik}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Code} & \textbf{Natural Sign} & \textbf{Category} & \textbf{Action} \\
+\midrule
+WN-1  & Descending clouds   & Cloud    & Full Alert \\
+WN-2  & Clustered clouds    & Cloud    & Caution \\
+WN-3  & Lightning           & Cloud    & Adjust schedule \\
+WN-4  & Large waves         & Sea      & Full Alert \\
+WN-5  & Dolphins            & Animal   & Caution \\
+WN-6  & Seagulls (rush+loud)& Animal   & Caution \\
+WN-7  & Wind shift          & Wind     & Caution \\
+WN-8  & Red sky             & Cloud    & Full Alert \\
+WN-9  & Dim stars           & Stars    & Adjust schedule \\
+WN-13 & Fish surfacing      & Animal   & Caution \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Functional Verification}
+
+Functional verification was conducted through 12 test scenarios (TF-01 to TF-12) covering four aspects: input channels, classification pipeline, output dissemination, and resilience to abnormal data. The complete results are summarized in Table~\ref{tab:verification}.
+
+\begin{table}[htbp]
+\centering
+\caption{Functional Verification Results Summary}
+\label{tab:verification}
+\small
+\begin{tabular}{@{}clc@{}}
+\toprule
+\textbf{Code} & \textbf{Aspect} & \textbf{Status} \\
+\midrule
+TF-01 & Report intake via web          & Passed \\
+TF-02 & Report intake via WhatsApp     & Passed \\
+TF-03 & LIK Inference pipeline         & Passed \\
+TF-04 & Risk Fusion pipeline           & Passed \\
+TF-05 & Web alert dissemination        & Passed \\
+TF-06 & WhatsApp alert dissemination   & Passed \\
+TF-07 & IoT alert dissemination        & Passed (Local) \\
+TF-08 & PWA functionality              & Passed \\
+TF-09 & End-to-end integration         & Passed \\
+TF-10 & Incomplete data handling       & Passed \\
+TF-11 & Invalid/inconsistent data      & Passed \\
+TF-12 & External service failure       & Passed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 12 scenarios passed. Key findings include:
+
+\textbf{Input channels (TF-01, TF-02):} Both web and WhatsApp reporting channels functioned correctly. WhatsApp's bidirectional integration was verified: fishermen could submit \texttt{!lapor} reports and query \texttt{!peringatan} status from the same platform, addressing the identified gap in prior research which typically used WhatsApp only as a one-way output channel.
+
+\textbf{Classification pipeline (TF-03, TF-04):} The LIK Inference Engine successfully classified all ten LIK signs, producing appropriate risk levels and action recommendations. For example, a report containing WN-1 (descending clouds) and WN-4 (large waves) at Lampuuk beach (Actionable profile) produced a Full Alert classification with community-contextualized recommendations. The Risk Fusion Engine correctly computed $\max(\textit{likLevel},\;\textit{bmkgLevel})$ and recorded source agreement and active sources for auditability.
+
+\textbf{Output dissemination (TF-05--TF-07):} All three channels functioned as specified. The web PWA delivered alerts via SSE, Web Push, and REST polling. WhatsApp alerts were transmitted asynchronously via Redis Streams to the OpenClaw Bridge with sub-two-second bridge-side consumption latency. The IoT channel (TF-07) was verified in a local network environment: the ESP32 received MQTT messages, parsed JSON payloads, applied the gating function, and activated the buzzer with the configured pulse pattern.
+
+\textbf{Resilience (TF-10--TF-12):} The system rejected incomplete data (TF-10) with HTTP 400 and descriptive error messages identifying missing attributes. Invalid data, out-of-range beach names, non-UUID clientReportId, negative timestamps (TF-11), were rejected with 400 responses listing allowed values. When the ML inference service was stopped (TF-12), the system returned HTTP 500 without crashing or storing partial data; after restarting the service, the system recovered automatically and processed new reports normally.
+
+\section{Discussion and Conclusion}
+
+This paper presented an integrated EWS architecture that connects crowdsourced LIK-based reporting, BMKG forecast data, and multi-channel alert dissemination in a single automated pipeline. The architecture decomposes into four layers with six microservice containers, demonstrating that previously isolated information sources and dissemination channels can be operationally unified.
+
+The integration of formalized LIK into the classification pipeline bridges a critical gap in EWS research. Fajrillah~\emph{et al.}~\cite{Fajrillah2026} left Stage 3 (technical integration) as future work; this research realizes that stage by operationalizing their formalized LIK through structured code mapping, AND/OR logic evaluation, and community-profile-weighted risk classification. Importantly, the integration preserves the social context of local knowledge, community profiles (Actionable vs.~Low Actionable) maintain the trust dimension identified in LIK validation research. This aligns with Rokhideh~\emph{et al.}~\cite{Rokhideh2026}'s finding that integrating informal community-based EWS into formal frameworks must not erase community knowledge authority.
+
+The OR-2-source fusion logic was chosen for its transparency and safety-prioritization in life-critical coastal contexts. Unlike Dempster-Shafer approaches that risk paradoxical ``one vote negative'' results~\cite{yan2021}, OR logic ensures that a risk signal from any trusted source triggers a warning. Simultaneously, recording active sources and agreement enables post-hoc evaluation of decision quality, supporting the multi-source verification principle in EWS literature~\cite{Hermans2022,Takenouchi2020}.
+
+Functional verification across 12 scenarios confirmed pipeline coherence, but limitations remain. First, the IoT channel was verified only in a local network environment; production VPS deployment with community-deployed ESP32 devices requires further testing. Second, verification focused on functionality rather than quantitative metrics; latency measurement across communication channels, quantitative fusion quality evaluation, and user acceptance testing (e.g., TAM, SUS) remain future work~\cite{Cooper2024,Kokorsch2026}. Third, the current deployment runs on a single VPS; horizontal scalability under high report volumes has not been tested.
+
+Future work should prioritize: IoT deployment to production environments with integration to actual community loudspeaker systems; quantitative latency measurements across all dissemination channels; user acceptance evaluation with fishermen as end users; expansion of the LIK catalog through additional field studies; and integration with Indonesia's national EWS framework as mandated by BNPB Regulation No.~2 of 2024~\cite{BNPB2024Peraturan}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

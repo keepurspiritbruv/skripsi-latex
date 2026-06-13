@@ -1,0 +1,178 @@
+% Mermaid source for preview/reference:
+% flowchart LR
+%   subgraph actors["Aktor"]
+%     N1["Nelayan (Aplikasi Web)"]
+%     N2["Nelayan (WhatsApp)"]
+%   end
+%   subgraph system["Sistem Peringatan Dini Terintegrasi"]
+%     UC1["Kirim Laporan Kondisi via Web"]
+%     UC2["Lihat Dasbor Peringatan"]
+%     UC3["Lihat Peta Interaktif"]
+%     UC4["Lihat Katalog LIK"]
+%     UC5["Kirim Laporan via WhatsApp (!lapor)"]
+%     UC6["Cek Peringatan Aktif (!peringatan)"]
+%     UC7["Ambil Data BMKG & Klasifikasi Risiko"]
+%     UC8["Fusi Risiko LIK-BMKG & Distribusi Peringatan"]
+%     UC9["Aktifkan Buzzer Peringatan"]
+%   end
+%   BMKG["BMKG Open Data API"]
+%   IoT["ESP32 (Active Buzzer)"]
+%   N1 --> UC1; N1 --> UC2; N1 --> UC3; N1 --> UC4
+%   N2 --> UC5; N2 --> UC6
+%   UC1 -.-> UC7; UC5 -.-> UC7
+%   UC7 --> UC8
+%   UC8 --> UC9
+%   BMKG -.-> UC7
+%   UC9 --> IoT
+
+\begin{tikzpicture}[
+    font=\small,
+    node distance=0.8cm and 2.2cm,
+    actor/.style={
+        draw=black,
+        minimum width=3.0cm,
+        minimum height=0.95cm,
+        align=center,
+        font=\small\bfseries
+    },
+    usecase/.style={
+        draw=blue!55!black,
+        ellipse,
+        minimum width=3.6cm,
+        minimum height=0.95cm,
+        align=center,
+        fill=blue!5,
+        font=\small
+    },
+    usecaseauto/.style={
+        draw=purple!55!black,
+        ellipse,
+        minimum width=3.9cm,
+        minimum height=0.95cm,
+        align=center,
+        fill=purple!5,
+        font=\small
+    },
+    systemBoundary/.style={
+        draw=black,
+        dashed,
+        inner sep=20pt,
+        rounded corners=6pt
+    },
+    extsys/.style={
+        draw=black,
+        minimum width=3.0cm,
+        minimum height=0.95cm,
+        align=center,
+        font=\small\bfseries,
+        fill=gray!8
+    },
+    iotsymbol/.style={
+        draw=black,
+        minimum width=3.0cm,
+        minimum height=0.95cm,
+        align=center,
+        font=\small\bfseries,
+        fill=green!8
+    },
+    arrow/.style={
+        -{Stealth[length=2.4mm]},
+        thick,
+        black!70
+    },
+    depend/.style={
+        ->,
+        dashed,
+        thick,
+        gray!55!black
+    },
+]
+
+% Actors
+\node[actor] (nelayanweb) at (0, 4.0) {Nelayan\\(Aplikasi Web)};
+\node[actor] (nelayanwa)  at (0,-4.0) {Nelayan\\(WhatsApp)};
+
+% System boundary
+\node[systemBoundary, fit={(5.5,-7.5) (14.8,6.2)}] (sysbox) {};
+\node[above=0.2cm of sysbox.north, font=\normalsize\bfseries]
+{Sistem Peringatan Dini Terintegrasi};
+
+% Use cases: Web actor
+\node[usecase] (uc1) at (5.8, 5.5) {Kirim Laporan\\Kondisi via Web};
+\node[usecase] (uc2) at (5.8, 3.7) {Lihat Dasbor\\Peringatan};
+\node[usecase] (uc3) at (5.8, 1.9) {Lihat Peta\\Interaktif};
+\node[usecase] (uc4) at (5.8, 0.1) {Lihat Katalog\\LIK};
+
+% Use cases: WhatsApp actor
+\node[usecase] (uc5) at (5.8,-2.7) {Kirim Laporan via\\WhatsApp (!lapor)};
+\node[usecase] (uc6) at (5.8,-4.5) {Cek Peringatan\\Aktif (!peringatan)};
+
+% Automated/system use cases
+\node[usecaseauto] (uc7) at (10.7, 3.2) {Ambil Data BMKG \&\\Klasifikasi Risiko};
+\node[usecaseauto] (uc8) at (10.7, 0.5) {Fusi Risiko LIK-BMKG \&\\Distribusi Peringatan};
+\node[usecaseauto] (uc9) at (10.7,-2.4) {Aktifkan Buzzer\\Peringatan};
+
+% External systems
+\node[extsys]    (bmkg) at (15.2, 3.2) {BMKG\\Open Data API};
+\node[iotsymbol] (esp)  at (15.2,-2.4) {ESP32\\(Active Buzzer)};
+
+% ============================================================
+% ACTOR CONNECTIONS (rail pattern)
+% ============================================================
+
+\coordinate (rail-web) at ($(nelayanweb.east) + (1.8, 0)$);
+\coordinate (rail-wa)  at ($(nelayanwa.east)  + (1.8, 0)$);
+
+% Actor to rail
+\draw[arrow] (nelayanweb.east) -- (rail-web);
+\draw[arrow] (nelayanwa.east)  -- (rail-wa);
+
+% Rail to each use case
+\draw[arrow] (rail-web |- uc1.west) -- (uc1.west);
+\draw[arrow] (rail-web |- uc2.west) -- (uc2.west);
+\draw[arrow] (rail-web |- uc3.west) -- (uc3.west);
+\draw[arrow] (rail-web |- uc4.west) -- (uc4.west);
+
+\draw[arrow] (rail-wa |- uc5.west) -- (uc5.west);
+\draw[arrow] (rail-wa |- uc6.west) -- (uc6.west);
+
+% ============================================================
+% INCLUDE RELATION
+% ============================================================
+
+% UC1 -> UC7
+\draw[depend] (uc1.east) to[out=0, in=180] ([yshift=8pt] uc7.west)
+node[pos=0.45, above, font=\footnotesize, fill=white, inner sep=1pt]
+{\textless\textless include\textgreater\textgreater};
+
+% UC5 -> UC7
+\draw[depend] (uc5.east) to[out=0, in=180] ([yshift=-8pt] uc7.west)
+node[pos=0.45, below, font=\footnotesize, fill=white, inner sep=1pt]
+{\textless\textless include\textgreater\textgreater};
+
+% ============================================================
+% INTERNAL SYSTEM FLOW
+% ============================================================
+
+% UC7 -> UC8
+\draw[arrow] (uc7.south) -- (uc8.north);
+
+% UC9 extends UC8
+\draw[depend] (uc9.north) -- (uc8.south)
+node[midway, right=2pt, font=\footnotesize, fill=white, inner sep=1pt, align=left]
+{\textless\textless extend\textgreater\textgreater\\[2pt]
+\scriptsize [risiko tinggi/warning]};
+
+% ============================================================
+% EXTERNAL SYSTEM RELATION
+% ============================================================
+
+% BMKG -> UC7
+\draw[depend] (bmkg.west) -- (uc7.east)
+node[midway, above, font=\footnotesize, fill=white, inner sep=1pt]
+{\textless\textless supply\textgreater\textgreater};
+
+% UC9 -> ESP32
+\draw[arrow] (uc9.east) -- (esp.west);
+
+\end{tikzpicture}

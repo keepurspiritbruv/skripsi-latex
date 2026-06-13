@@ -1,0 +1,39 @@
+%%{init: {'theme': 'default', 'themeVariables': {'fontSize': '18px'}, 'flowchart': {'nodeSpacing': 60, 'rankSpacing': 80, 'curve': 'basis'}}}%%
+flowchart LR
+  subgraph actors["Aktor"]
+    direction TB
+    N1["Nelayan (Aplikasi Web)"]
+    N2["Nelayan (WhatsApp)"]
+  end
+
+  subgraph system["Sistem Peringatan Dini Terintegrasi"]
+    direction TB
+    UC1["Kirim Laporan Kondisi via Web"]
+    UC2["Lihat Dasbor Peringatan"]
+    UC3["Lihat Peta Interaktif"]
+    UC4["Lihat Katalog LIK"]
+    UC5["Kirim Laporan via WhatsApp (!lapor)"]
+    UC6["Cek Peringatan Aktif (!peringatan)"]
+    UC7["Ambil Data BMKG & Klasifikasi Risiko"]
+    UC8["Fusi Risiko LIK-BMKG & Distribusi Peringatan"]
+    UC9["Aktifkan Buzzer Peringatan"]
+  end
+
+  BMKG["BMKG Open Data API"]
+  IoT["ESP32 (Active Buzzer)"]
+
+  N1 --> UC1
+  N1 --> UC2
+  N1 --> UC3
+  N1 --> UC4
+
+  N2 --> UC5
+  N2 --> UC6
+
+  UC1 -.-> UC7
+  UC5 -.-> UC7
+  UC7 --> UC8
+  UC8 -.-> UC9
+
+  BMKG -.-> UC7
+  UC9 --> IoT

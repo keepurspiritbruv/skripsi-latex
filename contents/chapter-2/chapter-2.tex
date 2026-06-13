@@ -100,7 +100,7 @@ Di sisi inklusivitas peringatan, penelitian~\cite{Dixon2018,Dixon2022} mendemons
 
 Berdasarkan tinjauan pustaka, penelitian yang secara simultan mengintegrasikan tiga saluran komunikasi (WhatsApp, aplikasi web, dan IoT), formalisasi LIK nelayan, data BMKG, dan mekanisme fusi informasi berbasis aturan dalam satu arsitektur sistem peringatan dini belum ditemukan dalam literatur yang ada. Kebaruan penelitian ini terletak pada pengembangan arsitektur sistem peringatan dini terintegrasi yang menghubungkan pelaporan \textit{crowdsourced} berbasis LIK, data prakiraan BMKG, dan fusi informasi berbasis aturan dalam satu \textit{pipeline} dari penerimaan laporan hingga diseminasi peringatan multisaluran, dengan integrasi formalisasi LIK~\cite{Fajrillah2026} ke dalam LIK Inference Engine dan mekanisme fusi informasi LIK--BMKG, serta verifikasi fungsionalitas sistem yang telah terimplementasi, merealisasikan tahap integrasi (\textit{Stage 3}) yang dinyatakan sebagai riset mendatang oleh penelitian~\cite{Fajrillah2026}. Tabel~\ref{tab:perbandingan_penelitian} menyajikan perbandingan penelitian terdahulu terhadap penelitian ini.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Perbandingan penelitian terdahulu terhadap penelitian ini}
     \label{tab:perbandingan_penelitian}
@@ -178,7 +178,7 @@ Di sisi masukan, OpenClaw menerima pesan dari pengguna WhatsApp dan mengirimkann
 
 Komunikasi antara \textit{backend} dan perangkat IoT dalam penelitian ini menggunakan protokol MQTT (\textit{Message Queuing Telemetry Transport}), sebuah protokol \textit{publish-subscribe} yang dirancang untuk perangkat dengan sumber daya terbatas \cite{Banks2019}. Arsitektur MQTT terdiri atas tiga komponen, yaitu \textit{broker} yang mengelola distribusi pesan, \textit{publisher} yang mengirimkan pesan ke topik tertentu, dan \textit{subscriber} yang berlangganan ke topik untuk menerima pesan \cite{Alouache2018}. Topologi komunikasi IoT yang menghubungkan \textit{backend} dengan perangkat di lokasi pantai ditampilkan pada Gambar~\ref{fig:mqtt_topology}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.95\textwidth]{gambar/topology_pubsubmqtt.png}
 	\caption{Topologi publish-subscribe MQTT dalam sistem peringatan dini.}
